@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi CAT - SKT KDKMP & KNMP</title>
+    <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --gray-light: #f3f4f6;
+            --dark-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #e5e7eb;
+            color: var(--dark-color);
+        }
+
+        /* Utility Utilities */
+        .hidden { display: none !important; }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary { background-color: var(--secondary-color); color: white; }
+        .btn-primary:hover { background-color: #2563eb; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-secondary { background-color: #6b7280; color: white; }
+        .btn-secondary:hover { background-color: #555b66; }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .navbar h1 { font-size: 20px; }
+
+        /* Login Container */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+        .login-container h2 { text-align: center; margin-bottom: 20px; color: var(--primary-color); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .dashboard-container h2 { color: var(--primary-color); margin-bottom: 15px; }
+        .info-box { background: var(--gray-light); padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 5px solid var(--secondary-color); }
+
+        /* Main Exam Layout */
+        .exam-layout {
+            display: flex;
+            max-width: 1300px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 15px;
+        }
+        .left-panel { flex: 3; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); position: relative; }
+        .right-panel { flex: 1; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 20px; }
+
+        /* Timer and Profile Info */
+        .timer-box { font-size: 24px; font-weight: bold; text-align: center; color: var(--danger-color); padding: 10px; border: 2px dashed var(--danger-color); border-radius: 5px; background: #fef2f2; }
+        .profile-box { background: var(--gray-light); padding: 12px; border-radius: 5px; font-size: 14px; }
+
+        /* Question Elements */
+        .question-number { font-size: 18px; font-weight: bold; color: var(--primary-color); margin-bottom: 15px; border-bottom: 2px solid var(--gray-light); padding-bottom: 10px; }
+        .question-text { font-size: 16px; line-height: 1.6; margin-bottom: 20px; text-align: justify; }
+        .options-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 30px; }
+        .option-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 5px; cursor: pointer; transition: background 0.2s; }
+        .option-item:hover { background-color: #f0fdf4; border-color: var(--success-color); }
+        .option-item input { margin-top: 3px; cursor: pointer; }
+
+        /* Navigation Controls */
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 20px; }
+
+        /* Grid Palette Indicators */
+        .palette-title { font-weight: bold; margin-bottom: 10px; font-size: 14px; }
+        .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 5px; }
+        .palette-box { padding: 10px 0; text-align: center; color: white; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 14px; transition: transform 0.1s; }
+        .palette-box:hover { transform: scale(1.05); }
+        .palette-box.unanswered { background-color: #9ca3af; } /* Default kelabu sebelum dijawab */
+        .palette-box.answered { background-color: var(--success-color); }
+        .palette-box.current { border: 3px solid var(--dark-color); font-size: 15px; box-shadow: 0 0 5px rgba(0,0,0,0.3); }
+
+        /* Modal Overlay */
+        .modal { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 100; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; text-align: center; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+        .modal-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+
+        /* Review Section styles */
+        .review-container { max-width: 900px; margin: 30px auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .review-item { border-bottom: 2px solid var(--gray-light); padding: 20px 0; }
+        .review-status { font-weight: bold; margin-bottom: 5px; }
+        .status-correct { color: var(--success-color); }
+        .status-wrong { color: var(--danger-color); }
+        .explanation-box { background-color: #eff6ff; border-left: 4px solid var(--secondary-color); padding: 15px; margin-top: 10px; border-radius: 4px; font-size: 14px; }
+        .score-banner { text-align: center; background: var(--primary-color); color: white; padding: 25px; border-radius: 8px; margin-bottom: 20px; }
+        .score-banner h2 { font-size: 36px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>Sistem CAT  - SKT Ideologi Mental KDKMP dan KNMP</h1>
+        <div id="user-nav" class="hidden">
+            <span id="nav-username" style="margin-right: 15px; font-weight: 500;"></span>
+            <button class="btn btn-danger" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div id="view-login" class="login-container">
+        <h2>LOGIN PESERTA</h2>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="username">Nomor Peserta / Nama</label>
+                <input type="text" id="username" required placeholder="Masukkan nama atau nomor peserta...">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="******">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk Sistem</button>
+        </form>
+    </div>
+
+    <div id="view-dashboard" class="dashboard-container hidden">
+        <h2>Selamat Datang di Portal Ujian</h2>
+        <div class="info-box">
+            <p><strong>Mata Ujian:</strong> Seleksi Kompetensi Tambahan (SKT KDKMP & KNMP)</p>
+            <p><strong>Sub-Tes:</strong> Tes Ideologi Mental / Wawasan Kebangsaan</p>
+            <p><strong>Alokasi Waktu:</strong> 90 Menit</p>
+            <p><strong>Jumlah Soal:</strong> 100 Soal Integrasi Pilihan</p>
+        </div>
+        <div style="margin-bottom: 25px; line-height: 1.6;">
+            <h3>Petunjuk Umum Ujian:</h3>
+            <ul>
+                <li>Gunakan tombol <strong>Lanjut</strong> dan <strong>Kembali</strong> untuk berpindah soal.</li>
+                <li>Gunakan panel kotak nomor soal di sisi kanan untuk meloncat langsung ke nomor tertentu.</li>
+                <li>Kotak indikator berwarna <span style="color:#9ca3af; font-weight:bold;">ABU-ABU</span> berarti belum diisi, dan <span style="color:var(--success-color); font-weight:bold;">HIJAU</span> berarti sudah diisi.</li>
+                <li>Klik tombol <strong>Selesai</strong> jika sudah yakin untuk mengakhiri pengerjaan simulasi.</li>
+            </ul>
+        </div>
+        <div style="text-align: center;">
+            <button class="btn btn-success" style="font-size: 18px; padding: 12px 35px;" onclick="startExam()">Mulai Ujian Sekarang</button>
+        </div>
+    </div>
+
+    <div id="view-exam" class="exam-layout hidden">
+        <div class="left-panel">
+            <div class="question-number" id="lbl-question-number">Soal Nomor 1</div>
+            <div class="question-text" id="txt-question-content">Memuat soal...</div>
+            
+            <div class="options-container" id="container-options"></div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">&laquo; Kembali</button>
+                <button class="btn btn-danger" id="btn-finish" onclick="openConfirmationModal()">Selesai</button>
+                <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Lanjut &raquo;</button>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="timer-box" id="timer-display">140:00</div>
+            
+            <div class="profile-box">
+                <p><strong>Peserta:</strong> <span id="box-name">-</span></p>
+                <p><strong>Ujian:</strong> SKT KDKMP & KNMP</p>
+            </div>
+
+            <div>
+                <div class="palette-title">Petunjuk Pengerjaan Soal:</div>
+                <div class="palette-grid" id="grid-palette"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-result" class="review-container hidden">
+        <div class="score-banner">
+            <h3>HASIL SIMULASI CAT</h3>
+            <h2 id="final-score">Skor: 0 / 100</h2>
+            <p style="margin-top: 10px;">Ujian Telah Berhasil Disubmit.</p>
+        </div>
+
+        <h3 style="margin-bottom: 15px; color: var(--primary-color);">Kunci Jawaban & Pembahasan Lengkap</h3>
+        <div id="review-list"></div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn btn-primary" onclick="backToDashboard()">Kembali ke Dashboard</button>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Konfirmasi Selesai</h3>
+            <p style="margin-top: 10px; color:#555;">Apakah Anda yakin ingin mengakhiri ujian dan mensubmit seluruh jawaban Anda?</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeConfirmationModal()">Batal</button>
+                <button class="btn btn-success" onclick="submitExam()">Ya, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA SOAL SELEKTI LENGKAP NOMOR 1 - 100
+        const examQuestions = [
+            {
+                id: 1,
+                question: "Dalam rapat pembentukan Koperasi Desa/Kelurahan Merah Putih, sebagian calon pengurus mengusulkan agar keanggotaan hanya dibuka bagi warga yang dianggap “satu kelompok” dan memiliki pandangan sosial yang sama dengan mayoritas. Mereka beralasan bahwa kesamaan latar belakang akan membuat pengambilan keputusan lebih cepat dan mengurangi potensi perbedaan pendapat. Namun terdapat pula warga dari berbagai suku, agama, dan kondisi ekonomi yang ingin bergabung untuk memperkuat usaha bersama. Sebagai calon manajer, Anda memahami bahwa koperasi merupakan wadah persatuan ekonomi rakyat yang harus mencerminkan nilai kebangsaan. Pandangan yang paling mencerminkan mental ideologi yang sejalan dengan kehidupan berbangsa adalah...",
+                options: {
+                    A: "Menyerahkan penentuan keanggotaan kepada tokoh tertentu yang dianggap paling memahami kondisi sosial desa sehingga proses seleksi lebih mudah dikendalikan",
+                    B: "Membuka keanggotaan secara adil dan setara bagi seluruh warga yang memenuhi syarat tanpa membedakan latar belakang sosial, budaya, atau keyakinan",
+                    C: "Mengutamakan kelompok mayoritas karena mereka dianggap paling mewakili aspirasi masyarakat secara keseluruhan",
+                    D: "Menunda keanggotaan bagi kelompok minoritas sampai mereka benar-benar menyesuaikan diri dengan pandangan kelompok dominan",
+                    E: "Membatasi keanggotaan pada warga yang memiliki pandangan yang seragam agar organisasi lebih mudah dikelola"
+                },
+                key: "B",
+                explanation: "Membuka keanggotaan secara adil dan setara bagi seluruh warga yang memenuhi syarat tanpa membedakan latar belakang sosial, budaya, atau keyakinan sejalan dengan asas inklusivitas koperasi serta mencerminkan persatuan ekonomi rakyat tanpa membedakan suku/agama/budaya."
+            },
+            {
+                id: 2,
+                question: "Dalam Kampung Nelayan Merah Putih, muncul perbedaan pendapat antara kelompok nelayan tradisional dan nelayan muda terkait pemanfaatan teknologi penangkapan ikan. Sebagian pihak mulai saling menyalahkan dan menganggap kelompok lain sebagai penghambat kemajuan. Situasi tersebut berpotensi memecah persatuan warga pesisir yang selama ini hidup bergotong royong. Pendekatan yang paling mencerminkan wawasan kebangsaan adalah...",
+                options: {
+                    A: "Mengutamakan kelompok yang paling modern karena kemajuan harus didorong meskipun menimbulkan ketegangan sosial",
+                    B: "Membiarkan konflik berkembang agar kelompok yang paling kuat dapat menentukan arah kebijakan kampung",
+                    C: "Membatasi partisipasi kelompok yang berbeda pandangan agar proses pengambilan keputusan berlangsung lebih cepat",
+                    D: "Mengajak seluruh pihak bermusyawarah dan mencari titik temu yang mengutamakan persatuan serta kesejahteraan bersama",
+                    E: "Menyerahkan keputusan kepada kelompok yang memiliki modal terbesar karena mereka dinilai paling berkontribusi"
+                },
+                key: "D",
+                explanation: "Mengajak seluruh pihak bermusyawarah dan mencari titik temu yang mengutamakan persatuan serta kesejahteraan bersama merepresentasikan nilai luhur Pancasila (Sila ke-4) dan penyelesaian konflik berasaskan wawasan kebangsaan."
+            },
+            {
+                id: 3,
+                question: "Seorang tokoh masyarakat menyampaikan bahwa aturan negara dapat diabaikan apabila dianggap tidak sesuai dengan kepentingan kelompok tertentu. Beberapa anggota koperasi mulai terpengaruh karena merasa kelompok mereka sering kurang diperhatikan. Di sisi lain, Anda memahami bahwa perubahan dapat diperjuangkan tanpa mengabaikan konstitusi dan hukum yang berlaku. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Aturan negara tetap harus dihormati, dan aspirasi masyarakat diperjuangkan melalui mekanisme yang sah dan konstitusional",
+                    B: "Aturan dapat diabaikan apabila mayoritas masyarakat mendukung keputusan tersebut",
+                    C: "Kepentingan kelompok tertentu lebih penting dibanding ketentuan hukum yang berlaku secara nasional",
+                    D: "Hukum hanya perlu dipatuhi jika memberikan manfaat langsung bagi kelompok masyarakat tertentu",
+                    E: "Perbedaan pandangan sebaiknya diselesaikan dengan tekanan agar pemerintah segera mengubah kebijakan"
+                },
+                key: "A",
+                explanation: "Aturan negara tetap harus dihormati, dan aspirasi masyarakat diperjuangkan melalui mekanisme yang sah dan konstitusional adalah wujud komitmen tinggi terhadap supremasi hukum dan pilar konstitusi UUD 1945."
+            },
+            {
+                id: 4,
+                question: "Dalam rapat desa, terdapat usulan agar bantuan usaha hanya diberikan kepada warga yang memiliki hubungan dekat dengan perangkat desa karena dianggap lebih mudah diawasi. Sebagian warga menilai kebijakan tersebut dapat menimbulkan kecemburuan dan merusak rasa keadilan sosial. Prinsip yang paling sesuai dengan nilai Pancasila adalah...",
+                options: {
+                    A: "Mengutamakan kelompok yang memiliki kedekatan dengan aparat karena koordinasi dianggap lebih mudah",
+                    B: "Menyalurkan bantuan berdasarkan kriteria objektif dan kebutuhan nyata secara adil bagi seluruh warga",
+                    C: "Menentukan penerima bantuan berdasarkan hubungan kekeluargaan dan loyalitas kepada pemimpin desa",
+                    D: "Menyerahkan pembagian bantuan kepada tokoh yang memiliki pengaruh paling besar di masyarakat",
+                    E: "Membagi bantuan kepada kelompok mayoritas agar potensi konflik dapat ditekan"
+                },
+                key: "B",
+                explanation: "Menyalurkan bantuan berdasarkan kriteria objektif dan kebutuhan nyata secara adil bagi seluruh warga merupakan pencerminan luhur dari Sila Ke-5 Pancasila (Keadilan Sosial)."
+            },
+            {
+                id: 5,
+                question: "Dalam sebuah diskusi, sebagian peserta menyatakan bahwa keberagaman suku, agama, dan budaya justru menjadi sumber utama perpecahan sehingga masyarakat akan lebih kuat apabila diseragamkan. Anda menilai pandangan tersebut kurang tepat dalam konteks Indonesia. Pandangan yang paling sesuai dengan semangat Bhinneka Tunggal Ika adalah...",
+                options: {
+                    A: "Kelompok mayoritas harus menjadi acuan utama dalam seluruh kebijakan sosial dan budaya",
+                    B: "Perbedaan perlu dikurangi agar masyarakat lebih mudah diarahkan menuju tujuan bersama",
+                    C: "Keberagaman merupakan kekuatan bangsa apabila disertai sikap saling menghormati dan toleransi",
+                    D: "Persatuan hanya dapat tercapai jika seluruh masyarakat memiliki pandangan yang sama dalam semua hal",
+                    E: "Keberagaman dapat diterima selama kelompok tertentu tetap menjadi pusat pengambilan keputusan"
+                },
+                key: "C",
+                explanation: "Keberagaman merupakan kekayaan spiritual dan kultural bangsa yang bertindak sebagai kekuatan, sejauh dikelola dengan toleransi penuh dan sikap saling menghargai satu sama lain."
+            },
+            {
+                id: 6,
+                question: "Sejumlah anggota koperasi ingin menggunakan media sosial untuk menyebarkan narasi yang menyalahkan kelompok tertentu atas kesulitan ekonomi masyarakat. Mereka berpendapat bahwa cara tersebut dapat membangkitkan solidaritas internal kelompok. Anda memahami bahwa narasi semacam itu dapat menumbuhkan kebencian dan mengganggu kerukunan warga. Respons yang paling tepat adalah...",
+                options: {
+                    A: "Mendukung narasi tersebut selama mampu meningkatkan semangat kelompok dalam memperjuangkan kepentingannya",
+                    B: "Membiarkan anggota menyampaikan pendapat apa pun tanpa mempertimbangkan dampaknya terhadap persatuan",
+                    C: "Menutup seluruh ruang diskusi agar tidak ada perbedaan pandangan di lingkungan koperasi",
+                    D: "Menyerang balik kelompok yang dianggap sebagai sumber masalah agar solidaritas internal semakin kuat",
+                    E: "Mengarahkan diskusi pada solusi yang konstruktif tanpa menyebarkan kebencian terhadap kelompok lain"
+                },
+                key: "E",
+                explanation: "Mengarahkan diskusi pada solusi yang konstruktif tanpa memecah belah atau menebar ujaran kebencian antar-kelompok menjaga stabilitas persatuan nasional (Sila ke-3)."
+            },
+            {
+                id: 7,
+                question: "Dalam forum nasional, beberapa peserta menganggap kritik terhadap kebijakan pemerintah harus selalu dilakukan dengan aksi yang memaksakan kehendak agar perubahan berlangsung cepat. Sebagian peserta lain menilai bahwa kritik tetap penting, tetapi harus dilakukan dengan cara damai dan sesuai hukum. Pandangan yang paling mencerminkan kedewasaan berbangsa dan bernegara adalah...",
+                options: {
+                    A: "Kritik sebaiknya dihindari agar tidak memunculkan perbedaan pandangan dalam masyarakat",
+                    B: "Perubahan lebih efektif jika disertai tekanan yang memaksa pihak lain mengikuti tuntutan kelompok tertentu",
+                    C: "Pemerintah harus dihadapi dengan cara apa pun apabila keputusan tidak sesuai harapan kelompok tertentu",
+                    D: "Kritik merupakan bagian dari demokrasi, tetapi harus disampaikan secara tertib, damai, dan konstitusional",
+                    E: "Aspirasi masyarakat hanya layak diperhatikan jika disuarakan melalui tindakan yang keras dan menekan"
+                },
+                key: "D",
+                explanation: "Kritik adalah bentuk kontrol sosial dalam iklim demokrasi, tetapi kedewasaan bernegara menuntut penyampaian dilakukan secara damai, tertib, dan sesuai hukum konstitusi."
+            },
+            {
+                id: 8,
+                question: "Dalam kegiatan kerja sama desa, terdapat warga yang menolak bekerja bersama kelompok lain karena perbedaan keyakinan dan latar belakang budaya. Mereka merasa kelompoknya lebih layak dipercaya dibanding warga lainnya. Jika dibiarkan, kondisi ini dapat merusak semangat gotong royong yang selama ini menjadi kekuatan desa. Sikap yang paling tepat adalah...",
+                options: {
+                    A: "Menyerahkan seluruh kegiatan kepada kelompok tertentu yang dianggap paling berpengaruh di desa",
+                    B: "Mengajak seluruh warga bekerja sama atas dasar persamaan hak, saling menghormati, dan tujuan bersama",
+                    C: "Membiarkan masing-masing kelompok bekerja sendiri agar potensi konflik dapat dihindari sementara waktu",
+                    D: "Membatasi partisipasi warga yang memiliki pandangan berbeda agar keputusan lebih mudah diambil",
+                    E: "Mengutamakan kelompok yang paling dominan agar kegiatan tetap berjalan meskipun sebagian warga tidak dilibatkan"
+                },
+                key: "B",
+                explanation: "Semangat gotong royong tidak membedakan SARA. Sikap terbaik adalah merekatkan kembali interaksi warga atas asas persamaan hak dan tujuan kemajuan bersama."
+            },
+            {
+                id: 9,
+                question: "Dalam musyawarah koperasi, sebagian anggota menilai bahwa keputusan sebaiknya ditentukan oleh orang yang paling kaya karena kontribusinya dianggap paling besar. Sebagian anggota lain berpendapat bahwa setiap anggota memiliki hak suara yang setara. Prinsip yang paling sesuai dengan demokrasi Indonesia adalah...",
+                options: {
+                    A: "Hak suara sebaiknya dibatasi agar hanya dimiliki anggota yang dianggap paling kompeten",
+                    B: "Keputusan harus ditentukan oleh tokoh yang paling berpengaruh di masyarakat",
+                    C: "Kelompok mayoritas dapat mengabaikan pendapat minoritas demi efisiensi organisasi",
+                    D: "Setiap anggota memiliki kedudukan dan hak suara yang setara dalam proses pengambilan keputusan",
+                    E: "Hak menentukan keputusan terutama dimiliki oleh anggota yang memiliki modal terbesar"
+                },
+                key: "D",
+                explanation: "Demokrasi Indonesia menetapkan persamaan kedudukan di depan hukum dan pemerintahan. Dalam berkoperasi juga menganut asas satu anggota satu hak suara tanpa memandang besaran modal."
+            },
+            {
+                id: 10,
+                question: "Dalam rapat pengembangan Koperasi Desa/Kelurahan Merah Putih, sebagian anggota mengusulkan agar produk dari wilayah lain tidak diberikan ruang pemasaran karena dianggap dapat mengurangi peluang usaha warga setempat. Sebagian anggota lain berpendapat bahwa kerja sama antardaerah justru memperkuat persatuan ekonomi nasional dan memperluas jaringan pemasaran. Anda memahami bahwa kepentingan desa harus tetap selaras dengan semangat Negara Kesatuan Republik Indonesia. Pandangan yang paling mencerminkan semangat Indonesia adalah...",
+                options: {
+                    A: "Menutup kerja sama dengan daerah lain agar ekonomi lokal berkembang tanpa dipengaruhi kepentingan luar wilayah",
+                    B: "Mengutamakan hubungan ekonomi antardaerah secara adil karena kemajuan satu wilayah merupakan bagian dari kekuatan nasional",
+                    C: "Membatasi perdagangan hanya pada daerah yang memiliki kesamaan budaya dengan masyarakat setempat",
+                    D: "Menyerahkan kebijakan pemasaran kepada kelompok yang paling dominan dalam struktur koperasi",
+                    E: "Mengutamakan kepentingan wilayah sendiri meskipun mengurangi peluang kerja sama nasional yang lebih luas"
+                },
+                key: "B",
+                explanation: "Wawasan Nusantara mengajarkan kesatuan ekonomi nasional. Kemajuan satu wilayah adalah kesuksesan bersama seluruh NKRI melalui integrasi pasar dan hubungan timbal balik yang adil."
+            },
+            {
+                id: 11,
+                question: "Dalam forum diskusi anggota, muncul pendapat bahwa keputusan desa tidak perlu terlalu memperhatikan peraturan nasional apabila masyarakat setempat merasa memiliki kebutuhan yang berbeda. Sebagian peserta beranggapan bahwa kepentingan lokal selalu harus didahulukan, sedangkan sebagian lain menekankan bahwa otonomi daerah tetap berada dalam kerangka konstitusi negara. Pandangan yang paling sesuai dengan kedudukan Undang-Undang Dasar Negara Republik Indonesia Tahun 1945 adalah...",
+                options: {
+                    A: "Kebijakan lokal dapat mengabaikan ketentuan nasional apabila didukung mayoritas masyarakat",
+                    B: "Kepentingan kelompok tertentu dapat ditempatkan di atas aturan negara jika dianggap lebih relevan",
+                    C: "Pemerintah desa bebas menetapkan aturan sendiri tanpa harus mempertimbangkan konstitusi",
+                    D: "Setiap kebijakan daerah harus tetap sejalan dengan konstitusi dan peraturan perundang-undangan nasional",
+                    E: "Peraturan nasional hanya perlu diikuti apabila memberikan manfaat ekonomi langsung bagi masyarakat"
+                },
+                key: "D",
+                explanation: "Kebijakan daerah wajib sejalan dengan UUD 1945 dan hukum nasional."
+            },
+            {
+                id: 12,
+                question: "Dalam kegiatan koperasi, terdapat anggota dari latar belakang suku dan agama yang berbeda. Sebagian anggota mengusulkan agar posisi strategis lebih banyak diberikan kepada kelompok tertentu karena dianggap lebih mudah dipercaya. Di sisi lain, Anda menyadari bahwa diskriminasi dapat merusak persatuan dan kepercayaan organisasi. Pendekatan yang paling sesuai dengan semangat Bhinneka Tunggal Ika adalah...",
+                options: {
+                    A: "Menentukan jabatan berdasarkan kompetensi, integritas, dan komitmen tanpa membedakan latar belakang anggota",
+                    B: "Mengutamakan kelompok yang paling dominan agar keputusan lebih mudah diterima masyarakat",
+                    C: "Membatasi jabatan penting hanya bagi anggota yang memiliki hubungan sosial yang paling kuat",
+                    D: "Menunda keterlibatan kelompok minoritas sampai mereka dianggap benar-benar diterima mayoritas",
+                    E: "Menyerahkan penentuan jabatan kepada tokoh adat tertentu yang dianggap paling berpengaruh"
+                },
+                key: "A",
+                explanation: "Jabatan harus berdasarkan kompetensi dan integritas, bukan identitas."
+            },
+            {
+                id: 13,
+                question: "Dalam diskusi kepemudaan, sebagian peserta berpendapat bahwa identitas kedaerahan harus lebih diutamakan daripada identitas nasional. Mereka menilai loyalitas kepada daerah asal lebih penting dibanding rasa kebangsaan. Anda memahami bahwa kecintaan terhadap daerah tidak boleh melemahkan persatuan nasional. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Identitas daerah perlu diutamakan meskipun mengurangi rasa memiliki terhadap bangsa secara keseluruhan",
+                    B: "Kesetiaan terhadap daerah lebih penting daripada tanggung jawab sebagai warga negara",
+                    C: "Kebanggaan terhadap budaya daerah harus berjalan seiring dengan komitmen menjaga persatuan nasional",
+                    D: "Setiap daerah sebaiknya lebih mandiri tanpa terlalu bergantung pada semangat kebangsaan",
+                    E: "Kepentingan lokal dapat didahulukan meskipun menimbulkan jarak dengan wilayah lain"
+                },
+                key: "C",
+                explanation: "Cinta daerah harus memperkuat, bukan menggantikan, nasionalisme."
+            },
+            {
+                id: 14,
+                question: "Dalam musyawarah, sebagian anggota menolak pendapat minoritas tanpa mempertimbangkan argumentasi yang disampaikan. Mereka beranggapan bahwa suara terbanyak selalu dapat mengabaikan pendapat yang berbeda demi efisiensi keputusan. Prinsip yang paling sesuai dengan demokrasi Pancasila adalah...",
+                options: {
+                    A: "Kelompok mayoritas bebas menentukan keputusan tanpa perlu mendengarkan pandangan lain",
+                    B: "Pendapat minoritas tidak perlu dipertimbangkan apabila jumlah pendukungnya sedikit",
+                    C: "Keputusan sebaiknya ditentukan oleh tokoh yang paling berpengaruh agar proses lebih cepat",
+                    D: "Musyawarah harus menghargai seluruh pendapat dan mengutamakan keputusan yang bijaksana bagi kepentingan bersama",
+                    E: "Proses diskusi dapat dihentikan jika mayoritas sudah sepakat sejak awal"
+                },
+                key: "D",
+                explanation: "Demokrasi Pancasila menghargai semua pendapat dalam musyawarah."
+            },
+            {
+                id: 15,
+                question: "Dalam forum digital, seseorang menyebarkan informasi yang menuduh kelompok tertentu tidak layak memperoleh hak yang sama sebagai warga negara. Informasi tersebut disertai narasi yang memecah belah masyarakat berdasarkan identitas sosial dan budaya. Respons yang paling sesuai dengan semangat persatuan nasional adalah...",
+                options: {
+                    A: "Membiarkan informasi tersebut berkembang sebagai bentuk kebebasan berekspresi",
+                    B: "Menyebarkan kembali narasi serupa terhadap kelompok lain agar situasi seimbang",
+                    C: "Mengarahkan diskusi pada fakta dan menegaskan bahwa seluruh warga memiliki kedudukan yang setara di hadapan negara",
+                    D: "Menutup seluruh ruang diskusi agar tidak ada perbedaan pendapat",
+                    E: "Mendukung narasi tersebut apabila dianggap menguntungkan kelompok tertentu"
+                },
+                key: "C",
+                explanation: "Semua warga memiliki hak yang setara di hadapan negara."
+            },
+            {
+                id: 16,
+                question: "Dalam perencanaan program desa, terdapat usulan untuk mengabaikan aspirasi kelompok kecil karena kontribusi ekonomi mereka dianggap tidak terlalu besar. Sebagian pihak menilai pendekatan tersebut dapat mempercepat keputusan, namun Anda memahami bahwa keadilan sosial tidak diukur dari besar kecilnya kekuatan ekonomi. Pandangan yang paling mencerminkan nilai Pancasila adalah...",
+                options: {
+                    A: "Aspirasi kelompok kecil tetap perlu dipertimbangkan agar keputusan mencerminkan keadilan bagi seluruh masyarakat",
+                    B: "Kelompok dengan kontribusi ekonomi terbesar berhak menentukan arah kebijakan desa",
+                    C: "Kepentingan mayoritas dapat sepenuhnya mengesampingkan kelompok minoritas",
+                    D: "Keputusan sebaiknya ditentukan oleh pihak yang memiliki modal dan pengaruh paling kuat",
+                    E: "Kelompok kecil perlu mengikuti keputusan tanpa perlu banyak dilibatkan dalam pembahasan"
+                },
+                key: "A",
+                explanation: "Keadilan sosial mengharuskan semua aspirasi dipertimbangkan."
+            },
+            {
+                id: 17,
+                question: "Dalam sebuah seminar, peserta diminta memilih antara mempertahankan keutuhan wilayah nasional atau memberikan keleluasaan kepada daerah untuk berjalan sendiri tanpa ikatan kuat dengan pemerintah pusat. Sebagian peserta menganggap hubungan nasional tidak terlalu penting selama daerah masing-masing dapat berkembang. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Daerah sebaiknya mengutamakan kepentingan sendiri tanpa terlalu mempertimbangkan persatuan nasional",
+                    B: "Keutuhan wilayah nasional merupakan fondasi penting untuk menjaga stabilitas, kedaulatan, dan kesejahteraan bersama",
+                    C: "Hubungan dengan pemerintah pusat hanya diperlukan saat daerah mengalami kesulitan keuangan",
+                    D: "Setiap daerah dapat berjalan sendiri selama memiliki sumber daya yang cukup",
+                    E: "Persatuan nasional tidak terlalu relevan jika kebutuhan lokal telah terpenuhi"
+                },
+                key: "B",
+                explanation: "Keutuhan NKRI penting bagi stabilitas dan kesejahteraan bersama."
+            },
+            {
+                id: 18,
+                question: "Dalam diskusi sekolah, seorang siswa menyatakan bahwa simbol-simbol negara tidak memiliki makna penting karena yang terpenting hanyalah kepentingan pribadi dan kelompoknya sendiri. Anda menilai pandangan tersebut terlalu sempit. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Simbol negara hanya penting dalam upacara dan tidak memiliki relevansi dalam kehidupan sehari-hari",
+                    B: "Kepentingan pribadi lebih utama dibanding komitmen terhadap bangsa dan negara",
+                    C: "Simbol negara merepresentasikan identitas, sejarah, dan komitmen bersama sebagai satu bangsa",
+                    D: "Penghormatan terhadap simbol negara tidak terlalu penting jika seseorang telah bekerja keras",
+                    E: "Simbol negara hanya bermakna bagi aparatur pemerintah"
+                },
+                key: "C",
+                explanation: "Simbol negara mencerminkan identitas dan sejarah bangsa."
+            },
+            {
+                id: 19,
+                question: "Dalam rapat koperasi, sebagian anggota ingin menggunakan slogan yang menonjolkan satu kelompok budaya sebagai identitas utama organisasi. Sebagian anggota lain mengingatkan bahwa koperasi dibangun oleh masyarakat yang beragam. Pilihan yang paling tepat adalah...",
+                options: {
+                    A: "Menetapkan identitas yang inklusif dan mencerminkan penghargaan terhadap keberagaman seluruh anggota",
+                    B: "Mengutamakan budaya yang paling dominan agar organisasi lebih mudah dikenal",
+                    C: "Membatasi identitas koperasi hanya pada kelompok yang paling banyak jumlahnya",
+                    D: "Menunda keputusan sampai kelompok minoritas menerima dominasi budaya mayoritas",
+                    E: "Menyerahkan penentuan identitas kepada tokoh tertentu tanpa musyawarah"
+                },
+                key: "A",
+                explanation: "Identitas organisasi harus inklusif dan menghargai keberagaman."
+            },
+            {
+                id: 20,
+                question: "Dalam pembahasan kebijakan, seorang anggota berpendapat bahwa hukum hanya perlu ditaati ketika sesuai dengan kepentingan pribadi atau kelompok. Jika tidak, ia menilai aturan dapat diabaikan. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Kepatuhan terhadap hukum bersifat pilihan tergantung manfaat yang dirasakan",
+                    B: "Hukum dapat diabaikan apabila kelompok tertentu merasa dirugikan",
+                    C: "Aturan hanya relevan bagi pejabat dan aparat penegak hukum",
+                    D: "Hukum harus ditaati sebagai kesepakatan bersama untuk menjaga ketertiban dan keadilan",
+                    E: "Ketaatan hukum tidak terlalu penting jika tujuan yang dicapai dianggap baik"
+                },
+                key: "D",
+                explanation: "Hukum wajib ditaati demi ketertiban dan keadilan."
+            },
+            {
+                id: 21,
+                question: "Dalam forum pemuda, terdapat usulan agar perbedaan agama dan budaya tidak lagi dibahas karena dianggap selalu menimbulkan konflik. Anda memahami bahwa masalah sebenarnya bukan terletak pada keberagaman, melainkan pada cara masyarakat menyikapinya. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Perbedaan sebaiknya dihapus secara bertahap agar masyarakat lebih seragam",
+                    B: "Keberagaman merupakan realitas bangsa yang harus dikelola melalui toleransi dan saling menghormati",
+                    C: "Kelompok mayoritas perlu menjadi acuan utama dalam semua aspek kehidupan sosial",
+                    D: "Perbedaan hanya dapat diterima jika tidak memengaruhi keputusan bersama",
+                    E: "Keragaman budaya sebaiknya dibatasi pada kegiatan seremonial belaka"
+                },
+                key: "B",
+                explanation: "Keragaman dikelola melalui toleransi dan saling menghormati."
+            },
+            {
+                id: 22,
+                question: "Dalam kegiatan nasional, peserta dari berbagai daerah memiliki bahasa, adat, dan kebiasaan yang berbeda. Sebagian peserta merasa lebih nyaman bergaul hanya dengan kelompok asalnya masing-masing. Sikap yang paling mencerminkan semangat kebangsaan adalah...",
+                options: {
+                    A: "Membatasi interaksi pada kelompok daerah sendiri agar identitas lokal tetap terjaga",
+                    B: "Mengutamakan kelompok yang paling dominan agar komunikasi lebih sederhana",
+                    C: "Menjalin interaksi terbuka dengan seluruh peserta sebagai bagian dari satu bangsa Indonesia",
+                    D: "Menghindari kelompok yang memiliki kebiasaan berbeda agar tidak terjadi kesalahpahaman",
+                    E: "Menunggu pihak lain menyesuaikan diri terlebih dahulu sebelum membangun hubungan"
+                },
+                key: "C",
+                explanation: "Interaksi lintas daerah memperkuat persatuan bangsa."
+            },
+            {
+                id: 23,
+                question: "Dalam penyusunan kebijakan desa, sebagian pihak menilai keputusan akan lebih cepat jika masyarakat tidak terlalu banyak dilibatkan. Namun Anda memahami bahwa partisipasi masyarakat merupakan unsur penting dalam demokrasi. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Keputusan yang baik hanya dapat diambil oleh pihak yang memiliki jabatan formal",
+                    B: "Keterlibatan masyarakat memperkuat legitimasi dan kualitas keputusan yang diambil",
+                    C: "Musyawarah sebaiknya dibatasi agar aspirasi yang berbeda tidak menghambat proses",
+                    D: "Warga cukup menerima keputusan tanpa perlu memahami prosesnya",
+                    E: "Pendapat masyarakat hanya penting jika sejalan dengan rencana pemerintah"
+                },
+                key: "B",
+                explanation: "Partisipasi masyarakat meningkatkan legitimasi keputusan."
+            },
+            {
+                id: 24,
+                question: "Dalam diskusi organisasi, muncul pendapat bahwa persatuan nasional hanya penting ketika terjadi ancaman dari luar negeri. Dalam kondisi normal, setiap kelompok dianggap bebas mementingkan dirinya sendiri. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Persatuan nasional merupakan kebutuhan yang harus dijaga terus-menerus dalam setiap situasi",
+                    B: "Solidaritas kebangsaan hanya relevan pada masa krisis",
+                    C: "Kepentingan kelompok lebih penting selama tidak menimbulkan konflik terbuka",
+                    D: "Persatuan tidak diperlukan jika kesejahteraan ekonomi sudah tercapai",
+                    E: "Setiap kelompok dapat berjalan sendiri tanpa ikatan nasional yang kuat"
+                },
+                key: "A",
+                explanation: "Persatuan nasional harus dijaga setiap saat, bukan hanya saat krisis."
+            },
+            {
+                id: 25,
+                question: "Dalam sebuah pelatihan manajer koperasi, peserta diminta menjelaskan makna empat pilar kebangsaan bagi pengelolaan organisasi. Sebagian peserta memandang konsep tersebut hanya bersifat teoritis and tidak memiliki hubungan langsung dengan tata kelola koperasi. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Empat pilar kebangsaan hanya relevan untuk kegiatan pendidikan formal dan tidak berpengaruh pada organisasi ekonomi",
+                    B: "Pengelolaan koperasi cukup berfokus pada keuntungan tanpa perlu mempertimbangkan nilai kebangsaan",
+                    C: "Pilar kebangsaan menjadi pedoman etis untuk menjaga persatuan, keadilan, demokrasi, dan kepatuhan hukum dalam organisasi",
+                    D: "Nilai kebangsaan hanya diperlukan ketika terjadi konflik besar di masyarakat",
+                    E: "Tata kelola koperasi sepenuhnya ditentukan oleh kemampuan bisnis, bukan oleh sikap berbangsa dan bernegara"
+                },
+                key: "C",
+                explanation: "Empat pilar menjadi pedoman etis dalam tata kelola organisasi."
+            },
+            {
+                id: 26,
+                question: "Dalam forum dialog, sebagian peserta menilai bahwa bentuk Indonesia tidak lagi relevan karena setiap daerah dianggap mampu mengelola dirinya sendiri tanpa ikatan kuat dengan wilayah lain. Mereka berpendapat bahwa kerja sama nasional justru memperlambat pembangunan. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Hubungan antarwilayah tidak terlalu penting jika setiap daerah telah memiliki sumber daya yang cukup",
+                    B: "Keutuhan NKRI menjamin solidaritas, pemerataan, dan kekuatan bersama dalam menghadapi berbagai tantangan nasional",
+                    C: "Daerah dapat berjalan sendiri selama tidak terjadi konflik dengan wilayah lain",
+                    D: "Persatuan nasional hanya diperlukan untuk kepentingan pertahanan semata",
+                    E: "Otonomi daerah berarti daerah bebas menentukan arah tanpa mempertimbangkan kepentingan nasional"
+                },
+                key: "B",
+                explanation: "NKRI menjamin solidaritas dan pemerataan pembangunan."
+            },
+            {
+                id: 27,
+                question: "Dalam penyusunan aturan internal koperasi, sebagian anggota mengusulkan agar keputusan dapat diambil berdasarkan kehendak pemimpin tanpa perlu pembahasan mendalam, karena dianggap lebih efisien. Pandangan yang paling sesuai dengan Pancasila adalah...",
+                options: {
+                    A: "Pemimpin dapat menentukan seluruh kebijakan selama bertujuan mempercepat proses organisasi",
+                    B: "Pendapat anggota tidak terlalu penting apabila pimpinan telah memiliki keputusan yang dianggap tepat",
+                    C: "Musyawarah untuk mufakat tetap menjadi pendekatan utama agar keputusan mencerminkan kepentingan bersama",
+                    D: "Efisiensi lebih penting daripada partisipasi anggota dalam pengambilan keputusan",
+                    E: "Wewenang sebaiknya terpusat pada pihak yang paling berpengaruh dalam organisasi"
+                },
+                key: "C",
+                explanation: "Musyawarah mufakat adalah inti sila keempat Pancasila."
+            },
+            {
+                id: 28,
+                question: "Dalam sebuah kegiatan sosial, terdapat perbedaan pendapat yang tajam antarwarga. Sebagian pihak mulai mengaitkan perbedaan tersebut dengan identitas suku dan agama sehingga suasana semakin sensitif. Pendekatan yang paling tepat adalah...",
+                options: {
+                    A: "Menekankan bahwa perbedaan pendapat tidak boleh berkembang menjadi prasangka terhadap identitas kelompok tertentu",
+                    B: "Membiarkan konflik berlangsung agar masyarakat belajar menyelesaikan masalah sendiri",
+                    C: "Mengutamakan kelompok yang paling besar agar keputusan segera diambil",
+                    D: "Membatasi keterlibatan kelompok tertentu yang dianggap memicu ketegangan",
+                    E: "Menunda kegiatan sampai seluruh warga memiliki pandangan yang sama"
+                },
+                key: "A",
+                explanation: "Konflik pendapat tidak boleh berubah menjadi prasangka identitas."
+            },
+            {
+                id: 29,
+                question: "Dalam pelaksanaan program pemerintah, terdapat kritik tajam dari masyarakat. Sebagian pihak menganggap kritik tersebut sebagai ancaman terhadap stabilitas, sedangkan pihak lain melihatnya sebagai bagian dari proses demokrasi. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Kritik harus dibatasi agar pemerintah dapat bekerja tanpa gangguan",
+                    B: "Kritik yang disampaikan secara bertanggung jawab merupakan bagian penting dari kehidupan demokratis",
+                    C: "Masyarakat sebaiknya menerima seluruh kebijakan tanpa banyak mempertanyakan",
+                    D: "Aspirasi hanya layak dipertimbangkan jika disampaikan oleh kelompok besar",
+                    E: "Stabilitas lebih penting daripada kebebasan menyampaikan pendapat"
+                },
+                key: "B",
+                explanation: "Kritik yang bertanggung jawab adalah unsur penting demokrasi."
+            },
+            {
+                id: 30,
+                question: "Dalam rapat penutup pelatihan, peserta diminta menyimpulkan hubungan antara nasionalisme, integritas, dan kepemimpinan koperasi. Sebagian peserta menilai bahwa keberhasilan organisasi hanya ditentukan oleh kemampuan mencari keuntungan. Kesimpulan yang paling tepat adalah...",
+                options: {
+                    A: "Keuntungan organisasi merupakan satu-satunya indikator keberhasilan manajer koperasi",
+                    B: "Nilai kebangsaan hanya diperlukan dalam kegiatan seremonial dan tidak memengaruhi kualitas kepemimpinan",
+                    C: "Integritas dan nasionalisme membantu pemimpin menjaga keadilan, persatuan, dan kepercayaan anggota dalam jangka panjang",
+                    D: "Kemampuan bisnis lebih penting sehingga nilai-nilai kebangsaan dapat dikesampingkan",
+                    E: "Sikap berbangsa dan bernegara tidak memiliki hubungan langsung dengan tata kelola organisasi ekonomi"
+                },
+                key: "C",
+                explanation: "Integritas dan nasionalisme membangun kepercayaan dan keadilan."
+            },
+            {
+                id: 31,
+                question: "Dalam proses pengadaan alat pendingin hasil tangkapan untuk Kampung Nelayan Merah Putih, seorang pemasok menawarkan komisi pribadi kepada Anda apabila perusahaannya dipilih, meskipun harga yang diajukan lebih tinggi dan layanan purnajualnya belum terbukti. Ia meyakinkan bahwa 'praktik seperti ini sudah biasa' dan tidak akan diketahui anggota. Di sisi lain, Anda memahami bahwa keputusan tersebut akan memengaruhi kepercayaan anggota terhadap organisasi serta kualitas pelayanan bagi nelayan. Tindakan yang paling mencerminkan integritas adalah...",
+                options: {
+                    A: "Menolak tawaran tersebut dan memastikan pemilihan pemasok dilakukan secara objektif berdasarkan kualitas, harga, dan kepentingan anggota",
+                    B: "Menerima tawaran tersebut selama sebagian keuntungan juga dapat digunakan untuk membantu kegiatan sosial koperasi",
+                    C: "Menunda keputusan hingga pemasok lain memberikan penawaran pribadi yang lebih menarik",
+                    D: "Memilih pemasok tersebut demi menjaga hubungan baik dengan mitra usaha yang dianggap potensial",
+                    E: "Menyerahkan keputusan kepada rekan lain agar Anda tidak perlu terlibat langsung dalam situasi tersebut"
+                },
+                key: "A",
+                explanation: "Menolak tawaran suap pribadi dan memilih pemasok secara transparan untuk menjaga integritas organisasi."
+            },
+            {
+                id: 32,
+                question: "Dalam rapat anggota Koperasi Desa/Kelurahan Merah Putih, beberapa anggota mengusulkan agar informasi kerugian usaha tidak disampaikan secara lengkap karena dikhawatirkan menurunkan kepercayaan masyarakat. Sebagian pengurus berpendapat bahwa anggota cukup diberi gambaran umum agar situasi tetap kondusif. Namun Anda memahami bahwa keterbukaan merupakan fondasi kepercayaan jangka panjang. Sikap yang paling tepat adalah...",
+                options: {
+                    A: "Menyampaikan kondisi secara jujur dan proporsional, disertai langkah perbaikan yang realistis agar anggota dapat mengambil keputusan secara sadar",
+                    B: "Menyembunyikan sebagian informasi demi menjaga citra koperasi di mata anggota dan masyarakat",
+                    C: "Menunda pelaporan sampai kinerja usaha kembali membaik sehingga dampak psikologisnya lebih kecil",
+                    D: "Menyerahkan penjelasan sepenuhnya kepada ketua agar manajer tidak menanggung risiko pertanyaan sulit",
+                    E: "Menyampaikan hanya informasi yang dianggap aman oleh pengurus tanpa membuka detail penyebab kerugian"
+                },
+                key: "A",
+                explanation: "Transparansi dan kejujuran pelaporan keuangan membangun akuntabilitas serta fondasi koperasi."
+            },
+            {
+                id: 33,
+                question: "Dalam kegiatan pelatihan nasional, beberapa peserta dari daerah berbeda saling membandingkan budaya dan mulai menyampaikan stereotip negatif. Sebagian peserta merasa tersinggung, tetapi enggan menanggapi agar suasana tidak semakin panas. Anda memahami bahwa nasionalisme yang sehat justru tumbuh dari penghargaan terhadap keberagaman. Respons yang paling tepat adalah...",
+                options: {
+                    A: "Mengajak peserta melihat keberagaman sebagai kekuatan bangsa dan mengarahkan diskusi pada pengalaman positif antarbudaya",
+                    B: "Membiarkan pernyataan tersebut karena setiap orang berhak mengemukakan pandangan tentang budaya lain",
+                    C: "Mengelompokkan peserta berdasarkan daerah agar interaksi menjadi lebih nyaman bagi masing-masing kelompok",
+                    D: "Menegur peserta secara keras agar mereka tidak lagi membahas perbedaan budaya",
+                    E: "Mengakhiri kegiatan lebih awal untuk mencegah konflik yang lebih luas"
+                },
+                key: "A",
+                explanation: "Mendorong pemahaman lintas budaya secara positif demi menjaga kerukunan dan persatuan nasional."
+            },
+            {
+                id: 34,
+                question: "Dalam kondisi cuaca ekstrem, sebagian nelayan tetap memaksa melaut karena kebutuhan ekonomi. Sebagai manajer koperasi, Anda diminta menentukan langkah cepat agar keselamatan anggota tetap terjaga tanpa mengabaikan keberlangsungan usaha. Anda memahami bahwa bela negara tidak selalu berbentuk tindakan fisik, tetapi juga menjaga keselamatan warga dan keberlanjutan sumber daya bangsa. Keputusan yang paling mencerminkan semangat bela negara adalah...",
+                options: {
+                    A: "Mengutamakan keselamatan anggota dengan memberikan informasi risiko, dukungan alternatif, dan koordinasi bantuan yang diperlukan",
+                    B: "Membiarkan anggota menentukan sendiri karena keputusan melaut merupakan urusan pribadi masing-masing",
+                    C: "Mendorong seluruh anggota tetap melaut agar pasokan dan pendapatan koperasi tidak terganggu",
+                    D: "Menutup seluruh aktivitas koperasi tanpa memberikan penjelasan lebih lanjut kepada anggota",
+                    E: "Menyerahkan seluruh tanggung jawab kepada aparat setempat tanpa langkah pendampingan dari koperasi"
+                },
+                key: "A",
+                explanation: "Melindungi nyawa dan keselamatan warga negara merupakan bagian dari esensi komitmen bela negara."
+            },
+            {
+                id: 35,
+                question: "Seorang rekan meminta Anda menandatangani laporan perjalanan dinas yang memuat biaya lebih besar dari pengeluaran sebenarnya. Ia beralasan bahwa kelebihan dana akan digunakan untuk kebutuhan tim yang belum dianggarkan. Anda menyadari bahwa tujuan penggunaan dana terlihat baik, tetapi cara yang ditempuh melanggar prinsip kejujuran. Tindakan yang paling tepat adalah...",
+                options: {
+                    A: "Menolak menandatangani dokumen yang tidak sesuai fakta dan mendorong pencarian solusi yang sah sesuai aturan",
+                    B: "Menyetujui laporan tersebut karena dana akan digunakan untuk kepentingan bersama, bukan keuntungan pribadi",
+                    C: "Menandatangani sebagian dokumen yang dianggap tidak terlalu material",
+                    D: "Membiarkan rekan lain menandatangani agar hubungan kerja tetap harmonis",
+                    E: "Menunda penandatanganan sampai situasi tidak lagi menimbulkan tekanan emosional"
+                },
+                key: "A",
+                explanation: "Integritas menuntut penolakan pemalsuan data keuangan sekalipun diajukan demi tujuan yang dianggap baik."
+            },
+            {
+                id: 36,
+                question: "Dalam forum pemuda desa, sebagian peserta menyatakan bahwa mencintai daerah berarti lebih penting daripada mencintai bangsa secara keseluruhan. Mereka menilai loyalitas nasional hanya diperlukan dalam acara formal. Anda memahami bahwa kebanggaan terhadap daerah seharusnya memperkuat, bukan menggantikan, identitas kebangsaan. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Kecintaan terhadap daerah dan bangsa dapat berjalan seiring karena keduanya saling memperkuat identitas kebangsaan",
+                    B: "Loyalitas kepada daerah harus didahulukan meskipun mengurangi rasa kebangsaan",
+                    C: "Identitas nasional tidak terlalu relevan selama masyarakat hidup sejahtera",
+                    D: "Kegiatan kebangsaan cukup dilakukan pada momen seremonial tertentu",
+                    E: "Persatuan nasional dapat terbentuk tanpa perlu menumbuhkan rasa memiliki terhadap bangsa"
+                },
+                key: "A",
+                explanation: "Kecintaan terhadap daerah yang sehat berkedudukan sebagai bagian tak terpisahkan dari penguat kekayaan budaya nasional."
+            },
+            {
+                id: 37,
+                question: "Dalam audit internal, Anda menemukan kesalahan pencatatan yang menguntungkan koperasi dalam jangka pendek, tetapi jika dibiarkan dapat menyesatkan pengambilan keputusan. Sebagian rekan menyarankan untuk memperbaikinya nanti setelah target tahunan tercapai. Langkah yang paling menunjukkan integritas adalah...",
+                options: {
+                    A: "Segera mengoreksi data dan menjelaskan dampaknya agar keputusan organisasi didasarkan pada informasi yang akurat",
+                    B: "Menunda perbaikan karena hasil akhir tahunan dianggap lebih penting",
+                    C: "Membiarkan data tetap seperti itu selama tidak ada pihak yang dirugikan secara langsung",
+                    D: "Menyesuaikan sebagian data agar perubahan tidak terlalu terlihat",
+                    E: "Menyerahkan masalah kepada pihak lain tanpa memberikan penjelasan tambahan"
+                },
+                key: "A",
+                explanation: "Integritas profesional menuntut koreksi data secara objektif demi akurasi keputusan jangka panjang organisasi."
+            },
+            {
+                id: 38,
+                question: "Dalam diskusi mengenai penggunaan produk dalam negeri, sebagian anggota menilai kualitas produk nasional belum selalu sempurna sehingga tidak perlu diprioritaskan. Anda memahami bahwa dukungan terhadap produk nasional dapat memperkuat perekonomian dan kemandirian bangsa, selama tetap mempertimbangkan kualitas. Sikap yang paling tepat adalah...",
+                options: {
+                    A: "Memprioritaskan produk dalam negeri yang memenuhi kebutuhan dan standar kualitas sebagai bentuk dukungan terhadap ekonomi nasional",
+                    B: "Menggunakan produk impor sepenuhnya karena dianggap selalu lebih baik",
+                    C: "Menolak seluruh produk luar negeri tanpa mempertimbangkan kebutuhan nyata",
+                    D: "Menentukan pilihan hanya berdasarkan tren pasar yang sedang populer",
+                    E: "Menyerahkan keputusan sepenuhnya kepada pemasok tanpa evaluasi"
+                },
+                key: "A",
+                explanation: "Mendukung dan memprioritaskan produk lokal berkualitas merupakan tindakan nyata penguatan ekonomi serta kemandirian bangsa."
+            },
+            {
+                id: 39,
+                question: "Pada saat terjadi bencana di wilayah pesisir, koperasi diminta membantu distribusi logistik kepada warga terdampak tanpa membedakan latar belakang. Sebagian anggota mengusulkan agar bantuan diprioritaskan hanya kepada kelompok tertentu. Keputusan yang paling mencerminkan bela negara dan kemানুsiaan adalah...",
+                options: {
+                    A: "Menyalurkan bantuan berdasarkan tingkat kebutuhan secara adil kepada seluruh warga yang terdampak",
+                    B: "Mengutamakan kelompok yang paling dekat dengan pengurus koperasi",
+                    C: "Menunda bantuan sampai ada arahan rinci dari semua pihak",
+                    D: "Memberikan bantuan hanya kepada anggota koperasi aktif",
+                    E: "Menyalurkan bantuan kepada kelompok yang dianggap paling mendukung organisasi"
+                },
+                key: "A",
+                explanation: "Nilai kemanusiaan dan keadilan sosial mewajibkan distribusi bantuan secara merata dan adil berdasarkan urgensi kebutuhan."
+            },
+            {
+                id: 40,
+                question: "Dalam evaluasi kinerja, atasan meminta Anda menaikkan penilaian seorang pegawai yang sebenarnya belum memenuhi target karena memiliki hubungan dekat dengan pihak tertentu. Anda memahami bahwa keputusan tersebut dapat memengaruhi motivasi pegawai lain dan kredibilitas sistem penilaian. Tindakan yang paling tepat adalah...",
+                options: {
+                    A: "Menetapkan penilaian berdasarkan data dan kinerja nyata secara objektif serta dapat dipertanggungjawabkan",
+                    B: "Menyesuaikan nilai agar hubungan kerja dengan atasan tetap harmonis",
+                    C: "Memberikan nilai tinggi dengan catatan informal yang tidak dimasukkan dalam dokumen resmi",
+                    D: "Menunda penilaian hingga situasi lebih aman bagi posisi Anda",
+                    E: "Menyerahkan penilaian kepada rekan lain tanpa menjelaskan alasan sebenarnya"
+                },
+                key: "A",
+                explanation: "Sikap profesional menuntut objektivitas penilaian berbasis data nyata yang bersih dari nepotisme atau intervensi subjektif."
+            },
+            {
+                id: 41,
+                question: "Dalam forum kebangsaan, muncul pernyataan bahwa perbedaan pandangan politik membuat masyarakat tidak mungkin bersatu. Anda memahami bahwa persatuan tidak berarti keseragaman mutlak. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Persatuan dapat tetap terjaga apabila perbedaan disikapi melalui dialog, toleransi, dan penghormatan terhadap aturan bersama",
+                    B: "Perbedaan politik harus dihilangkan agar masyarakat benar-benar bersatu",
+                    C: "Kelompok mayoritas sebaiknya menjadi penentu tunggal arah bangsa",
+                    D: "Perbedaan pandangan merupakan ancaman yang harus dibatasi",
+                    E: "Persatuan hanya mungkin terjadi jika seluruh masyarakat berpikir sama"
+                },
+                key: "A",
+                explanation: "Persatuan dalam keberagaman dirawat melalui wadah dialog sehat, toleransi, serta kesepakatan asas hukum."
+            },
+            {
+                id: 42,
+                question: "Dalam menjaga keamanan data anggota, Anda menemukan celah sistem yang memungkinkan penyalahgunaan informasi pribadi. Perbaikannya membutuhkan tambahan waktu dan biaya sehingga sebagian pihak ingin menundanya. Keputusan yang paling bertanggung jawab adalah...",
+                options: {
+                    A: "Segera memperbaiki celah keamanan untuk melindungi data anggota sebagai bentuk tanggung jawab profesional dan moral",
+                    B: "Menunda perbaikan sampai terjadi insiden nyata",
+                    C: "Membiarkan sistem berjalan selama belum ada keluhan",
+                    D: "Menyembunyikan informasi mengenai celah keamanan dari anggota",
+                    E: "Mengalihkan seluruh risiko kepada penyedia teknologi"
+                },
+                key: "A",
+                explanation: "Melindungi keamanan hak privasi data anggota adalah bentuk tanggung jawab moral profesional yang paling mutlak."
+            },
+            {
+                id: 43,
+                question: "Dalam upacara peringatan hari nasional, sebagian peserta menganggap kegiatan tersebut sekadar formalitas. Anda memandang bahwa peringatan nasional memiliki nilai pendidikan karakter. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Peringatan nasional membantu menumbuhkan penghargaan terhadap sejarah perjuangan dan tanggung jawab sebagai warga negara",
+                    B: "Upacara hanya penting bagi aparatur pemerintah",
+                    C: "Kegiatan kebangsaan tidak relevan jika tidak menghasilkan manfaat ekonomi langsung",
+                    D: "Penghormatan terhadap sejarah cukup dilakukan melalui media sosial",
+                    E: "Nilai kebangsaan akan terbentuk sendiri tanpa perlu kegiatan bersama"
+                },
+                key: "A",
+                explanation: "Peringatan sejarah memupuk rasa kepemilikan nilai luhur serta tanggung jawab moral kolektif sebagai satu bangsa."
+            },
+            {
+                id: 44,
+                question: "Dalam rapat, seorang anggota mengusulkan penggunaan dana cadangan untuk kepentingan pribadi dengan janji akan dikembalikan dalam waktu singkat. Ia menilai hal tersebut tidak menjadi masalah selama organisasi tidak mengalami kerugian. Sikap yang paling tepat adalah...",
+                options: {
+                    A: "Menolak penggunaan dana organisasi untuk kepentingan pribadi karena melanggar prinsip akuntabilitas",
+                    B: "Mengizinkan penggunaan dana jika jumlahnya relatif kecil",
+                    C: "Menyetujui pinjaman informal tanpa pencatatan resmi",
+                    D: "Membiarkan keputusan diambil oleh pihak yang lebih senior",
+                    E: "Menunda pembahasan sampai kebutuhan pribadi tersebut mendesak"
+                },
+                key: "A",
+                explanation: "Dana cadangan organisasi wajib dikelola secara profesional sesuai koridor regulasi akuntabilitas yang berlaku."
+            },
+            {
+                id: 45,
+                question: "Dalam kerja sama antardaerah, muncul pandangan bahwa wilayah tertentu lebih berhak memperoleh manfaat karena dianggap lebih maju. Anda memahami bahwa semangat nasionalisme menuntut rasa keadilan dan solidaritas. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Pembangunan harus diarahkan agar seluruh wilayah memperoleh kesempatan berkembang secara proporsional",
+                    B: "Daerah maju berhak menerima prioritas utama secara permanen",
+                    C: "Wilayah tertinggal harus menyesuaikan diri tanpa dukungan khusus",
+                    D: "Pembagian manfaat ditentukan berdasarkan kekuatan politik masing-masing daerah",
+                    E: "Solidaritas nasional tidak terlalu penting jika pertumbuhan ekonomi telah tercapai"
+                },
+                key: "A",
+                explanation: "Keadilan sosial mendorong pemerataan serta pemerolehan kesempatan kemajuan daerah secara inklusif-nasional."
+            },
+            {
+                id: 46,
+                question: "Dalam situasi darurat, Anda diminta menyampaikan informasi kepada anggota. Sebagian data belum lengkap, tetapi masyarakat membutuhkan kepastian agar tidak panik. Langkah yang paling tepat adalah...",
+                options: {
+                    A: "Menyampaikan informasi yang telah terverifikasi secara jujur sambil menjelaskan bahwa pembaruan akan diberikan segera",
+                    B: "Memberikan perkiraan yang belum pasti agar anggota merasa tenang",
+                    C: "Menunda seluruh komunikasi sampai semua data benar-benar lengkap",
+                    D: "Menyampaikan informasi yang paling menguntungkan citra organisasi",
+                    E: "Membiarkan anggota mencari informasi sendiri dari berbagai sumber"
+                },
+                key: "A",
+                explanation: "Informasi jujur yang berbasis data terverifikasi secara berkala akan lebih membangun ketenangan emosional dan kepercayaan publik."
+            },
+            {
+                id: 47,
+                question: "Dalam diskusi tentang ketahanan nasional, sebagian peserta hanya memaknai bela negara sebagai tugas militer. Anda memahami bahwa kontribusi warga negara jauh lebih luas. Pandangan yang paling tepat adalah...",
+                options: {
+                    A: "Bela negara juga diwujudkan melalui kerja jujur, menjaga persatuan, menaati hukum, dan berkontribusi bagi masyarakat",
+                    B: "Bela negara hanya menjadi tanggung jawab aparat pertahanan",
+                    C: "Kewajiban warga cukup terbatas pada membayar pajak",
+                    D: "Kontribusi sosial tidak berkaitan dengan ketahanan nasional",
+                    E: "Bela negara hanya relevan ketika terjadi perang"
+                },
+                key: "A",
+                explanation: "Aksi bela negara mencakup kontribusi positif profesi dan pengabdian sipil demi menjaga keutuhan serta ketahanan nasional."
+            },
+            {
+                id: 48,
+                question: "Dalam evaluasi proyek, Anda mengetahui bahwa keberhasilan tim banyak ditentukan oleh kontribusi anggota yang selama ini kurang mendapat pengakuan. Sebagian pihak ingin menonjolkan peran pimpinan semata. Sikap yang paling tepat adalah...",
+                options: {
+                    A: "Memberikan apresiasi secara proporsional kepada seluruh pihak berdasarkan kontribusi nyata",
+                    B: "Menonjolkan pimpinan agar citra organisasi lebih kuat",
+                    C: "Mengabaikan kontribusi individu demi efisiensi pelaporan",
+                    D: "Membiarkan penghargaan ditentukan oleh kedekatan personal",
+                    E: "Menunda pengakuan sampai ada permintaan resmi"
+                },
+                key: "A",
+                explanation: "Keadilan kepemimpinan menuntut adanya pengakuan jujur dan proporsional atas kontribusi kolektif tim."
+            },
+            {
+                id: 49,
+                question: "Dalam media sosial, beredar ajakan untuk memboikot kelompok tertentu dengan alasan perbedaan identitas. Sebagian orang ikut menyebarkan tanpa memeriksa dampaknya terhadap kerukunan. Respons yang paling tepat adalah...",
+                options: {
+                    A: "Menolak menyebarkan ajakan tersebut dan mendorong sikap saling menghormati sebagai sesama warga negara",
+                    B: "Ikut menyebarkan selama banyak orang mendukungnya",
+                    C: "Membalas dengan kampanye terhadap kelompok lain",
+                    D: "Mengabaikan sepenuhnya tanpa upaya klarifikasi",
+                    E: "Mendukung ajakan tersebut jika dianggap menguntungkan kelompok sendiri"
+                },
+                key: "A",
+                explanation: "Menolak narasi boikot berbasis identitas (SARA) demi menjaga integrasi sosial dan kerukunan warga negara."
+            },
+            {
+                id: 50,
+                question: "Dalam penutupan pelatihan manajer koperasi, peserta diminta merumuskan kualitas utama pemimpin yang mampu menjaga organisasi sekaligus memperkuat persatuan masyarakat. Kesimpulan yang paling tepat adalah...",
+                options: {
+                    A: "Pemimpin yang efektif adalah yang terutama mampu meningkatkan keuntungan tanpa banyak mempertimbangkan aspek lain",
+                    B: "Kualitas utama pemimpin terletak pada kemampuan memusatkan seluruh keputusan pada dirinya sendiri",
+                    C: "Pemimpin ideal adalah yang menggabungkan integritas, nasionalisme, semangat bela negara, dan kompetensi profesional",
+                    D: "Nilai kebangsaan bersifat pelengkap dan tidak terlalu memengaruhi kualitas kepemimpinan",
+                    E: "Keberhasilan organisasi lebih ditentukan oleh relasi personal dibanding karakter pemimpin"
+                },
+                key: "C",
+                explanation: "Pemimpin ideal merupakan kombinasi mantap antara keunggulan kecakapan profesional dengan fondasi moralitas kebangsaan."
+            },
+    {
+        id: 51,
+        question: "Dalam sebuah koperasi desa, anggota berasal dari latar belakang ekonomi dan budaya yang berbeda. Dalam beberapa rapat, kelompok tertentu cenderung mendominasi keputusan, sementara kelompok lain merasa terpinggirkan namun tidak berani bersuara. Sebagai manajer, tindakan Anda…",
+        options: {
+            A: "Saya membiarkan karena keputusan tetap diambil secara demokratis",
+            B: "Saya mengatur agar kelompok dominan tetap memimpin demi efisiensi",
+            C: "Saya mendesain mekanisme partisipasi yang adil dan mendorong semua anggota berpendapat",
+            D: "Saya membatasi jumlah anggota dalam rapat"
+        },
+        key: "C",
+        explanation: "Menjamin partisipasi setara seluruh anggota sesuai prinsip demokrasi koperasi."
+    },
+    {
+        id: 52,
+        question: "Koperasi mengalami peningkatan omzet dari transaksi non-anggota, namun anggota mulai jarang bertransaksi karena merasa tidak mendapatkan manfaat lebih. Jika kondisi ini terus terjadi, langkah strategis Anda…",
+        options: {
+            A: "Saya memaksimalkan non-anggota karena lebih menguntungkan",
+            B: "Saya menghentikan layanan untuk non-anggota",
+            C: "Saya menyusun strategi yang mengembalikan orientasi pada anggota tanpa kehilangan pasar eksternal",
+            D: "Saya mengabaikan karena tidak ada aturan yang dilanggar"
+        },
+        key: "C",
+        explanation: "Menjaga jati diri koperasi yang berorientasi pada anggota tanpa mengabaikan peluang pasar."
+    },
+    {
+        id: 53,
+        question: "Seorang staf senior memiliki loyalitas tinggi tetapi kinerjanya rendah dan sering menolak perubahan sistem digital. Jika dibiarkan akan menghambat organisasi. Sikap Anda…",
+        options: {
+            A: "Saya mempertahankan karena loyalitas lebih penting",
+            B: "Saya mengeluarkan staf tersebut",
+            C: "Saya melakukan pendekatan pembinaan, pelatihan, dan evaluasi berbasis kinerja",
+            D: "Saya mengalihkan tugas ke staf lain tanpa menyelesaikan masalah"
+        },
+        key: "C",
+        explanation: "Pendekatan pembinaan dan evaluasi lebih adil serta mendorong perubahan berkelanjutan."
+    },
+    {
+        id: 54,
+        question: "Dalam penyusunan laporan keuangan, pengurus meminta Anda “menyesuaikan angka” agar terlihat stabil di depan anggota saat RAT. Anda mengetahui bahwa ini tidak sepenuhnya benar. Anda…",
+        options: {
+            A: "Saya mengikuti arahan karena pengurus memiliki kewenangan",
+            B: "Saya menolak dan tetap menyajikan data transparan",
+            C: "Saya mengubah sebagian data agar tidak terlalu mencolok",
+            D: "Saya menunda penyampaian laporan"
+        },
+        key: "B",
+        explanation: "Integritas menuntut penyajian laporan keuangan yang jujur dan transparan."
+    },
+    {
+        id: 55,
+        question: "Koperasi memiliki peluang investasi usaha baru dengan potensi keuntungan tinggi, namun risikonya juga besar dan belum pernah dilakukan sebelumnya. Langkah Anda…",
+        options: {
+            A: "Saya langsung mengambil peluang agar tidak kalah cepat",
+            B: "Saya menolak karena terlalu berisiko",
+            C: "Saya melakukan analisis kelayakan, risiko, dan melibatkan pemangku kepentingan",
+            D: "Saya menunggu koperasi lain mencoba terlebih dahulu"
+        },
+        key: "C",
+        explanation: "Keputusan investasi harus didasarkan pada analisis kelayakan dan risiko."
+    },
+    {
+        id: 56,
+        question: "Program digitalisasi koperasi mendapat penolakan dari anggota lansia karena dianggap menyulitkan. Jika dipaksakan, berpotensi menurunkan partisipasi mereka. Anda…",
+        options: {
+            A: "Saya tetap menjalankan program tanpa perubahan",
+            B: "Saya menghentikan digitalisasi",
+            C: "Saya mengombinasikan sistem digital dan manual sambil memberikan edukasi bertahap",
+            D: "Saya mengurangi peran anggota lansia"
+        },
+        key: "C",
+        explanation: "Transformasi digital harus inklusif dan bertahap."
+    },
+    {
+        id: 57,
+        question: "Seorang anggota yang juga tokoh masyarakat meminta kemudahan pinjaman tanpa prosedur lengkap. Jika ditolak, ada risiko konflik sosial. Anda…",
+        options: {
+            A: "Saya mengabulkan demi menjaga hubungan",
+            B: "Saya menolak secara tegas tanpa penjelasan",
+            C: "Saya menjelaskan aturan secara profesional dan mencari solusi sesuai regulasi",
+            D: "Saya menunda keputusan"
+        },
+        key: "C",
+        explanation: "Aturan harus ditegakkan secara profesional sambil menjaga hubungan sosial."
+    },
+    {
+        id: 58,
+        question: "Kinerja koperasi stagnan karena minim inovasi. Tim terlihat nyaman dengan rutinitas. Sebagai manajer…",
+        options: {
+            A: "Saya membiarkan karena stabil",
+            B: "Saya mengganti seluruh tim",
+            C: "Saya mendorong budaya inovasi melalui forum ide dan insentif",
+            D: "Saya fokus pada target jangka pendek"
+        },
+        key: "C",
+        explanation: "Budaya inovasi mendorong perbaikan berkelanjutan."
+    },
+    {
+        id: 59,
+        question: "Dalam audit internal ditemukan kesalahan administrasi kecil yang tidak berdampak besar. Namun jika dilaporkan, bisa menurunkan citra koperasi. Anda…",
+        options: {
+            A: "Saya tidak melaporkan",
+            B: "Saya melaporkan dan memperbaiki sistem",
+            C: "Saya menyalahkan staf terkait",
+            D: "Saya menyimpan sebagai catatan internal saja"
+        },
+        key: "B",
+        explanation: "Temuan audit harus dilaporkan dan dijadikan dasar perbaikan."
+    },
+    {
+        id: 60,
+        question: "Anggota menuntut pembagian SHU lebih besar, sementara kondisi keuangan membutuhkan penguatan modal. Anda…",
+        options: {
+            A: "Saya menyetujui tuntutan anggota",
+            B: "Saya menolak tanpa diskusi",
+            C: "Saya menjelaskan kondisi secara transparan dan mencari keseimbangan",
+            D: "Saya mengikuti suara terbanyak"
+        },
+        key: "C",
+        explanation: "Perlu keseimbangan antara SHU dan penguatan modal."
+    },
+    {
+        id: 61,
+        question: "Koperasi ingin membuka cabang baru di wilayah lain karena melihat potensi pasar yang besar. Namun, Anda melihat bahwa kualitas SDM internal belum siap dan sistem operasional belum stabil. Jika dipaksakan, berpotensi menimbulkan masalah baru. Sebagai manajer…",
+        options: {
+            A: "Saya tetap membuka cabang agar tidak kehilangan peluang pasar",
+            B: "Saya menunda ekspansi dan fokus memperkuat kapasitas internal terlebih dahulu",
+            C: "Saya merekrut SDM baru dalam jumlah besar tanpa perencanaan matang",
+            D: "Saya mengurangi layanan di cabang lama untuk fokus ke cabang baru"
+        },
+        key: "B",
+        explanation: "Ekspansi sebaiknya dilakukan setelah kapasitas internal siap."
+    },
+    {
+        id: 62,
+        question: "Terjadi konflik antara pengurus dan pengawas terkait kebijakan keuangan yang dianggap tidak transparan. Situasi ini mulai memengaruhi kepercayaan anggota. Sikap Anda…",
+        options: {
+            A: "Saya memihak salah satu pihak agar konflik cepat selesai",
+            B: "Saya menghindari konflik karena bukan kewenangan saya",
+            C: "Saya memfasilitasi mediasi berbasis data dan kepentingan koperasi",
+            D: "Saya menunggu konflik mereda dengan sendirinya"
+        },
+        key: "C",
+        explanation: "Mediasi berbasis data menjaga objektivitas dan kepercayaan."
+    },
+    {
+        id: 63,
+        question: "Anda diberikan tanggung jawab mengelola dana koperasi dalam jumlah besar. Dalam kondisi tertentu, muncul peluang untuk menggunakan dana tersebut sementara untuk kepentingan pribadi dengan risiko kecil diketahui. Sikap Anda…",
+        options: {
+            A: "Saya menggunakan dana tersebut sementara",
+            B: "Saya menjaga sepenuhnya sesuai prinsip amanah",
+            C: "Saya meminjam dengan niat mengembalikan",
+            D: "Saya menggunakan sebagian untuk kepentingan tim"
+        },
+        key: "B",
+        explanation: "Dana koperasi adalah amanah yang tidak boleh digunakan pribadi."
+    },
+    {
+        id: 64,
+        question: "Anggota mengeluhkan proses pelayanan yang lambat karena prosedur yang panjang. Jika dipercepat, ada risiko pelanggaran SOP. Anda…",
+        options: {
+            A: "Saya memotong prosedur agar layanan cepat",
+            B: "Saya tetap menjalankan prosedur tanpa perubahan",
+            C: "Saya menyederhanakan proses tanpa melanggar aturan",
+            D: "Saya menunda pelayanan"
+        },
+        key: "C",
+        explanation: "Efisiensi dapat ditingkatkan tanpa melanggar SOP."
+    },
+    {
+        id: 65,
+        question: "Seorang staf memiliki kinerja tinggi tetapi sering datang terlambat dan melanggar aturan disiplin. Jika dibiarkan, dapat memengaruhi budaya kerja tim. Anda…",
+        options: {
+            A: "Saya membiarkan karena kinerjanya tinggi",
+            B: "Saya memberikan sanksi tegas tanpa pembinaan",
+            C: "Saya melakukan pembinaan untuk menyeimbangkan kinerja dan disiplin",
+            D: "Saya mengurangi tanggung jawabnya"
+        },
+        key: "C",
+        explanation: "Kinerja tinggi tetap harus diimbangi disiplin."
+    },
+    {
+        id: 66,
+        question: "Kepercayaan anggota terhadap koperasi menurun karena isu kurang transparan dalam pengelolaan keuangan. Sebagai manajer…",
+        options: {
+            A: "Saya mengabaikan isu tersebut",
+            B: "Saya menyalahkan kondisi eksternal",
+            C: "Saya meningkatkan transparansi dan komunikasi kepada anggota",
+            D: "Saya mengganti nama koperasi"
+        },
+        key: "C",
+        explanation: "Transparansi adalah kunci pemulihan kepercayaan."
+    },
+    {
+        id: 67,
+        question: "Koperasi mendapat tawaran kerja sama dengan investor eksternal yang dapat meningkatkan modal secara signifikan, tetapi berpotensi mengurangi kemandirian koperasi. Anda…",
+        options: {
+            A: "Saya menerima kerja sama tersebut demi keuntungan",
+            B: "Saya menolak tanpa analisis",
+            C: "Saya mengkaji kesesuaian kerja sama dengan prinsip koperasi",
+            D: "Saya mengikuti keputusan pihak investor"
+        },
+        key: "C",
+        explanation: "Kerja sama harus selaras dengan prinsip kemandirian koperasi."
+    },
+    {
+        id: 68,
+        question: "Dalam tim terdapat perbedaan gaya kerja antara generasi muda dan senior yang sering memicu konflik kecil. Anda…",
+        options: {
+            A: "Saya memihak generasi muda",
+            B: "Saya memihak senior",
+            C: "Saya mengelola keberagaman sebagai kekuatan tim",
+            D: "Saya memisahkan tim berdasarkan generasi"
+        },
+        key: "C",
+        explanation: "Keberagaman generasi dapat menjadi kekuatan tim."
+    },
+    {
+        id: 69,
+        question: "Anda diminta meningkatkan keuntungan koperasi dalam waktu singkat, sementara kondisi pasar sedang tidak stabil. Anda…",
+        options: {
+            A: "Saya mengorbankan kualitas layanan demi keuntungan",
+            B: "Saya fokus pada target jangka pendek saja",
+            C: "Saya menyeimbangkan antara keuntungan dan keberlanjutan usaha",
+            D: "Saya mengurangi layanan kepada anggota"
+        },
+        key: "C",
+        explanation: "Keuntungan harus diimbangi keberlanjutan usaha."
+    },
+    {
+        id: 70,
+        question: "Beberapa anggota tidak aktif tetapi tetap menuntut hak penuh atas layanan dan SHU. Anda…",
+        options: {
+            A: "Saya memberikan hak sepenuhnya",
+            B: "Saya menolak hak mereka",
+            C: "Saya menjelaskan hubungan antara hak dan kewajiban anggota",
+            D: "Saya mengeluarkan anggota tersebut"
+        },
+        key: "C",
+        explanation: "Hak anggota berkaitan dengan partisipasi dan kewajiban."
+    },
+    {
+        id: 71,
+        question: "Ditemukan indikasi penyalahgunaan dana kecil oleh staf. Jika dipublikasikan, dapat merusak citra koperasi. Anda…",
+        options: {
+            A: "Saya menyembunyikan kasus tersebut",
+            B: "Saya memberi peringatan saja",
+            C: "Saya menindak sesuai aturan dan memperbaiki sistem pengawasan",
+            D: "Saya langsung memecat tanpa proses"
+        },
+        key: "C",
+        explanation: "Pelanggaran harus ditindak dan sistem diperbaiki."
+    },
+    {
+        id: 72,
+        question: "Koperasi ingin mengadopsi teknologi baru yang mahal tetapi menjanjikan efisiensi tinggi. Anda…",
+        options: {
+            A: "Saya langsung mengadopsi teknologi tersebut",
+            B: "Saya menolak karena mahal",
+            C: "Saya melakukan analisis biaya dan manfaat secara menyeluruh",
+            D: "Saya mengikuti tren koperasi lain"
+        },
+        key: "C",
+        explanation: "Investasi teknologi perlu analisis biaya-manfaat."
+    },
+    {
+        id: 73,
+        question: "Seorang tokoh masyarakat memberikan tekanan agar koperasi mengambil keputusan tertentu yang menguntungkan kelompoknya. Anda…",
+        options: {
+            A: "Saya mengikuti tekanan tersebut",
+            B: "Saya menolak dengan cara konfrontatif",
+            C: "Saya bersikap profesional dan menjaga komunikasi yang baik",
+            D: "Saya menghindari tokoh tersebut"
+        },
+        key: "C",
+        explanation: "Profesionalisme dan komunikasi baik menjaga independensi."
+    },
+    {
+        id: 74,
+        question: "Harga produk koperasi kalah bersaing dengan pasar luar sehingga anggota mulai beralih. Anda…",
+        options: {
+            A: "Saya mengabaikan kondisi tersebut",
+            B: "Saya menurunkan harga tanpa perhitungan",
+            C: "Saya mengevaluasi struktur biaya dan strategi pemasaran",
+            D: "Saya menyalahkan kondisi pasar"
+        },
+        key: "C",
+        explanation: "Persaingan diatasi melalui evaluasi biaya dan strategi pemasaran."
+    },
+    {
+        id: 75,
+        question: "Anda dihadapkan pada pilihan antara mempertahankan staf yang loyal tetapi kurang kompeten atau staf yang kompeten tetapi kurang loyal. Anda…",
+        options: {
+            A: "Saya memilih staf loyal",
+            B: "Saya memilih staf kompeten",
+            C: "Saya mengembangkan keduanya melalui pembinaan",
+            D: "Saya mengganti keduanya"
+        },
+        key: "C",
+        explanation: "Keduanya perlu dikembangkan agar loyal dan kompeten."
+    },
+    {
+        id: 76,
+        question: "Rapat Anggota Tahunan (RAT) berjalan tidak efektif karena anggota kurang aktif. Anda…",
+        options: {
+            A: "Saya membiarkan kondisi tersebut",
+            B: "Saya mempercepat rapat tanpa diskusi",
+            C: "Saya mendesain ulang RAT agar lebih partisipatif",
+            D: "Saya menunda RAT"
+        },
+        key: "C",
+        explanation: "RAT harus partisipatif agar keputusan berkualitas."
+    },
+    {
+        id: 77,
+        question: "Koperasi kesulitan menarik minat generasi muda untuk bergabung. Anda…",
+        options: {
+            A: "Saya tidak melakukan perubahan",
+            B: "Saya mengubah seluruh sistem koperasi",
+            C: "Saya melakukan inovasi produk dan pendekatan",
+            D: "Saya fokus pada anggota lama"
+        },
+        key: "C",
+        explanation: "Inovasi diperlukan untuk menarik generasi muda."
+    },
+    {
+        id: 78,
+        question: "Terjadi ketimpangan akses layanan antara anggota di wilayah pusat dan pinggiran. Anda…",
+        options: {
+            A: "Saya mengabaikan",
+            B: "Saya menyalahkan anggota",
+            C: "Saya membuat kebijakan layanan yang lebih inklusif",
+            D: "Saya mengurangi layanan di pusat"
+        },
+        key: "C",
+        explanation: "Layanan harus inklusif dan merata."
+    },
+    {
+        id: 79,
+        question: "Kinerja tim menurun dalam beberapa bulan terakhir tanpa penyebab yang jelas. Anda…",
+        options: {
+            A: "Saya mengganti tim",
+            B: "Saya memberikan tekanan target",
+            C: "Saya melakukan evaluasi menyeluruh dan meningkatkan motivasi",
+            D: "Saya menurunkan target kerja"
+        },
+        key: "C",
+        explanation: "Evaluasi menyeluruh membantu menemukan akar masalah."
+    },
+    {
+        id: 80,
+        question: "Anda harus mengambil keputusan cepat dalam kondisi data terbatas. Anda…",
+        options: {
+            A: "Saya menunda keputusan",
+            B: "Saya mengambil keputusan tanpa dasar",
+            C: "Saya menggunakan data yang ada dan intuisi profesional",
+            D: "Saya menyerahkan kepada pihak lain"
+        },
+        key: "C",
+        explanation: "Gunakan data yang tersedia dan pertimbangan profesional."
+    },
+    {
+        id: 81,
+        question: "Anggota tidak memahami laporan keuangan yang disampaikan. Anda…",
+        options: {
+            A: "Saya tidak menjelaskan lebih lanjut",
+            B: "Saya hanya menyederhanakan laporan",
+            C: "Saya memberikan edukasi agar anggota memahami",
+            D: "Saya menyembunyikan detail laporan"
+        },
+        key: "C",
+        explanation: "Edukasi meningkatkan literasi keuangan anggota."
+    },
+    {
+        id: 82,
+        question: "Ada peluang pemasaran digital untuk meningkatkan jangkauan koperasi. Anda…",
+        options: {
+            A: "Saya menolak karena tidak terbiasa",
+            B: "Saya mengikuti tren tanpa strategi",
+            C: "Saya menyusun strategi digital yang terencana",
+            D: "Saya menunggu perkembangan"
+        },
+        key: "C",
+        explanation: "Pemasaran digital perlu strategi yang terencana."
+    },
+    {
+        id: 83,
+        question: "Terjadi konflik kepentingan dalam pengambilan keputusan internal. Anda…",
+        options: {
+            A: "Saya mengabaikan",
+            B: "Saya menyembunyikan",
+            C: "Saya menyelesaikan secara transparan dan profesional",
+            D: "Saya memihak salah satu pihak"
+        },
+        key: "C",
+        explanation: "Konflik kepentingan harus dikelola transparan."
+    },
+    {
+        id: 84,
+        question: "Partisipasi anggota dalam kegiatan koperasi rendah. Anda…",
+        options: {
+            A: "Saya memaksa anggota",
+            B: "Saya mengabaikan",
+            C: "Saya memberikan insentif dan edukasi",
+            D: "Saya mengurangi hak anggota"
+        },
+        key: "C",
+        explanation: "Insentif dan edukasi meningkatkan partisipasi."
+    },
+    {
+        id: 85,
+        question: "Koperasi mengalami kerugian dalam beberapa periode terakhir. Anda…",
+        options: {
+            A: "Saya menutup usaha",
+            B: "Saya menyalahkan staf",
+            C: "Saya melakukan evaluasi dan perbaikan strategi",
+            D: "Saya mengurangi jumlah anggota"
+        },
+        key: "C",
+        explanation: "Kerugian harus direspons dengan evaluasi dan strategi baru."
+    },
+    {
+        id: 86,
+        question: "Anda menemukan pelanggaran etika kecil yang sering dianggap wajar oleh tim. Anda…",
+        options: {
+            A: "Saya mengabaikan",
+            B: "Saya menyembunyikan",
+            C: "Saya menindak dan membina agar tidak terulang",
+            D: "Saya membesar-besarkan masalah"
+        },
+        key: "C",
+        explanation: "Pelanggaran kecil perlu dibina agar tidak menjadi budaya buruk."
+    },
+    {
+        id: 87,
+        question: "Pengurus koperasi kurang aktif dalam menjalankan perannya. Anda…",
+        options: {
+            A: "Saya mengambil alih semua tugas",
+            B: "Saya membiarkan",
+            C: "Saya mendorong pengurus agar lebih aktif",
+            D: "Saya mengganti pengurus"
+        },
+        key: "C",
+        explanation: "Pengurus harus didorong aktif sesuai perannya."
+    },
+    {
+        id: 88,
+        question: "Anggota menginginkan layanan yang serba cepat dan instan. Anda…",
+        options: {
+            A: "Saya menolak",
+            B: "Saya mengikuti semua keinginan",
+            C: "Saya menyesuaikan layanan dengan tetap menjaga sistem",
+            D: "Saya menurunkan kualitas layanan"
+        },
+        key: "C",
+        explanation: "Layanan disesuaikan tanpa merusak sistem kontrol."
+    },
+    {
+        id: 89,
+        question: "Nilai “Kolaboratif” diuji saat terjadi perbedaan pendapat dalam tim. Anda…",
+        options: {
+            A: "Saya bekerja sendiri",
+            B: "Saya mendorong kompetisi internal",
+            C: "Saya membangun kerja sama tim",
+            D: "Saya menghindari konflik"
+        },
+        key: "C",
+        explanation: "Kolaborasi menekankan kerja sama tim."
+    },
+    {
+        id: 90,
+        question: "Koperasi menghadapi ancaman keberlanjutan akibat perubahan lingkungan bisnis. Anda…",
+        options: {
+            A: "Saya menutup koperasi",
+            B: "Saya mengabaikan",
+            C: "Saya melakukan transformasi strategis",
+            D: "Saya mengurangi anggota"
+        },
+        key: "C",
+        explanation: "Transformasi strategis penting untuk keberlanjutan."
+    },
+    {
+        id: 91,
+        question: "Program Kampung Nelayan Merah Putih bertujuan meningkatkan kesejahteraan nelayan melalui penguatan kelembagaan, usaha, dan infrastruktur. Dalam wawancara, Anda diminta menjelaskan motivasi utama mengikuti seleksi manajer program tersebut. Pilihan mana yang paling mencerminkan orientasi kepemimpinan yang visioner, nasionalis, dan berorientasi pada kepentingan masyarakat pesisir?",
+        options: {
+            A: "Saya melihat posisi ini sebagai kesempatan untuk memastikan potensi kelautan dikelola secara profesional agar manfaatnya benar-benar dirasakan oleh nelayan dan keluarganya secara berkelanjutan",
+            B: "Saya tertarik karena posisi ini memiliki ruang pengaruh yang besar dan dapat memperluas jaringan saya dengan banyak pihak strategis",
+            C: "Saya ingin memperoleh pengalaman baru yang menantang sekaligus meningkatkan nilai profesional saya di masa mendatang",
+            D: "Saya menilai program ini penting, tetapi saya juga berharap posisi ini dapat memberikan stabilitas karier yang lebih baik bagi saya"
+        },
+        key: "A",
+        explanation: "Menunjukkan orientasi pelayanan, visi, dan dampak bagi masyarakat."
+    },
+    {
+        id: 92,
+        question: "Dalam satu musim, hasil tangkapan menurun akibat cuaca ekstrem dan perubahan pola ikan. Nelayan mulai saling menyalahkan dan menuntut solusi cepat. Sebagai manajer, pendekatan mana yang paling menunjukkan kemampuan analitis dan empati terhadap kondisi masyarakat?",
+        options: {
+            A: "Saya akan meminta masyarakat bersabar sampai kondisi laut kembali normal tanpa membuat perubahan besar dalam program",
+            B: "Saya akan memfasilitasi analisis penyebab, menyusun alternatif usaha, dan melibatkan nelayan dalam menentukan solusi yang realistis",
+            C: "Saya akan fokus pada penyaluran bantuan agar keresahan masyarakat dapat segera mereda",
+            D: "Saya akan menyerahkan keputusan utama kepada pemerintah karena mereka memiliki kewenangan lebih besar"
+        },
+        key: "B",
+        explanation: "Analisis penyebab dan pelibatan nelayan menghasilkan solusi realistis."
+    },
+    {
+        id: 93,
+        question: "Dalam audit internal, ditemukan selisih kecil dalam penggunaan dana kegiatan. Nilainya tidak besar, tetapi jika dibiarkan dapat menimbulkan preseden buruk. Apa respons yang paling tepat?",
+        options: {
+            A: "Saya akan menunggu arahan atasan agar keputusan yang saya ambil tidak menimbulkan kesalahpahaman",
+            B: "Saya akan memperbaiki administrasi secara internal tanpa perlu menjelaskan secara rinci kepada semua pihak",
+            C: "Saya akan mengklarifikasi temuan, memperbaiki pencatatan, dan memastikan seluruh penggunaan dana dapat dipertanggungjawabkan",
+            D: "Saya akan memprioritaskan penyelesaian program terlebih dahulu karena selisih tersebut tidak terlalu material"
+        },
+        key: "C",
+        explanation: "Setiap penggunaan dana harus dapat dipertanggungjawabkan."
+    },
+    {
+        id: 94,
+        question: "Seorang tokoh masyarakat meminta agar keluarganya diprioritaskan menerima bantuan alat tangkap, meskipun data menunjukkan ada nelayan lain yang lebih membutuhkan. Sikap yang paling tepat adalah...",
+        options: {
+            A: "Saya akan mengikuti permintaan tersebut demi menjaga hubungan baik dengan tokoh masyarakat",
+            B: "Saya akan menjelaskan bahwa prioritas harus didasarkan pada kriteria objektif agar program tetap adil dan dipercaya",
+            C: "Saya akan menunda keputusan sampai tekanan dari berbagai pihak mereda",
+            D: "Saya akan membagi bantuan secara merata tanpa mempertimbangkan tingkat kebutuhan"
+        },
+        key: "B",
+        explanation: "Bantuan harus diberikan berdasarkan kriteria objektif."
+    },
+    {
+        id: 95,
+        question: "Dalam rapat, nelayan senior menolak penggunaan aplikasi digital pencatatan hasil tangkapan karena dianggap rumit. Di sisi lain, data digital diperlukan untuk perencanaan usaha. Bagaimana Anda menyikapi situasi tersebut?",
+        options: {
+            A: "Saya akan tetap menerapkan aplikasi secara penuh agar masyarakat terbiasa mengikuti perkembangan teknologi",
+            B: "Saya akan menunda digitalisasi sampai seluruh nelayan benar-benar siap menggunakan aplikasi",
+            C: "Saya akan menggabungkan pendampingan bertahap dengan penjelasan manfaat agar perubahan dapat diterima secara lebih baik",
+            D: "Saya akan menyerahkan penggunaan aplikasi kepada generasi muda tanpa melibatkan nelayan senior"
+        },
+        key: "C",
+        explanation: "Perubahan lebih efektif melalui pendampingan bertahap."
+    },
+    {
+        id: 96,
+        question: "Terjadi konflik antara kelompok nelayan tradisional dan pelaku wisata mengenai penggunaan area pantai. Apa pendekatan terbaik yang Anda tawarkan?",
+        options: {
+            A: "Saya akan memfasilitasi dialog untuk mencari titik temu yang melindungi mata pencaharian sekaligus menjaga potensi ekonomi bersama",
+            B: "Saya akan memihak kelompok yang memiliki kontribusi ekonomi paling besar terhadap desa",
+            C: "Saya akan menunggu salah satu pihak mengalah agar konflik selesai dengan sendirinya",
+            D: "Saya akan membatasi keterlibatan kelompok yang paling vokal agar situasi lebih tenang"
+        },
+        key: "A",
+        explanation: "Dialog mencari keseimbangan kepentingan semua pihak."
+    },
+    {
+        id: 97,
+        question: "Dalam media sosial lokal, beredar informasi tidak benar bahwa program hanya menguntungkan kelompok tertentu. Apa langkah yang paling tepat?",
+        options: {
+            A: "Saya akan mengabaikan informasi tersebut agar isu tidak semakin besar",
+            B: "Saya akan menyampaikan data yang akurat secara terbuka dan mengajak masyarakat memverifikasi informasi dari sumber resmi",
+            C: "Saya akan menanggapi dengan kritik keras kepada penyebar informasi",
+            D: "Saya akan menunda klarifikasi sampai ada instruksi khusus dari pimpinan"
+        },
+        key: "B",
+        explanation: "Klarifikasi terbuka dan berbasis data membangun kepercayaan."
+    },
+    {
+        id: 98,
+        question: "Anggaran program terbatas, sedangkan kebutuhan masyarakat sangat banyak. Apa prinsip yang paling tepat dalam menentukan prioritas?",
+        options: {
+            A: "Saya akan memprioritaskan usulan dari kelompok yang paling berpengaruh di masyarakat",
+            B: "Saya akan membagi anggaran secara sama rata agar tidak ada pihak yang merasa dirugikan",
+            C: "Saya akan menunda keputusan sampai tersedia tambahan anggaran",
+            D: "Saya akan menetapkan prioritas berdasarkan dampak, urgensi, dan manfaat jangka panjang bagi masyarakat"
+        },
+        key: "D",
+        explanation: "Prioritas harus didasarkan pada dampak dan urgensi."
+    },
+    {
+        id: 99,
+        question: "Dalam evaluasi, target program tidak tercapai karena asumsi awal yang kurang tepat. Apa sikap yang paling menunjukkan kepemimpinan yang matang?",
+        options: {
+            A: "Saya akan menjelaskan faktor eksternal sebagai penyebab utama tanpa membahas keputusan internal",
+            B: "Saya akan mengakui kekurangan, mempelajari penyebabnya, dan menyesuaikan strategi untuk periode berikutnya",
+            C: "Saya akan menunggu hasil tahun depan sebelum menyampaikan evaluasi secara terbuka",
+            D: "Saya akan fokus pada keberhasilan kecil agar semangat tim tetap terjaga"
+        },
+        key: "B",
+        explanation: "Pemimpin matang mengakui kekurangan dan memperbaiki strategi."
+    },
+    {
+        id: 100,
+        question: "Sebagian pemuda pesisir ingin merantau karena merasa sektor kelautan tidak memiliki masa depan. Bagaimana Anda menjawab tantangan tersebut?",
+        options: {
+            A: "Saya akan mendorong mereka mencari peluang di luar daerah jika itu dianggap lebih menjanjikan",
+            B: "Saya akan menekankan bahwa sektor kelautan dapat menjadi sumber kesejahteraan jika dikelola dengan inovasi dan nilai tambah",
+            C: "Saya akan menyarankan mereka menunggu bantuan pemerintah yang lebih besar",
+            D: "Saya akan menyerahkan keputusan sepenuhnya kepada keluarga masing-masing"
+        },
+        key: "B",
+        explanation: "Inovasi dan nilai tambah menjadikan sektor kelautan menjanjikan."
+    }
+        ];
+
+        // VARIABEL STATE SISTEM CAT
+        let currentQuestionIndex = 0;
+        let userAnswers = {}; // Menyimpan jawaban terpilih { nomorSoal: "A/B/C/D/E" }
+        let timerInterval = null;
+        let totalTimeInSeconds = 90 * 60; // 90 Menit waktu CAT standar
+
+        // FUNGSI JAVASCRIPT UTAMA
+        function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            if (!usernameInput) return;
+
+            // Update UI Profil Peserta
+            document.getElementById('nav-username').innerText = "Halo, " + usernameInput;
+            document.getElementById('box-name').innerText = usernameInput;
+
+            // Transisi View
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+            document.getElementById('user-nav').classList.remove('hidden');
+        }
+
+        function logout() {
+            clearInterval(timerInterval);
+            userAnswers = {};
+            currentQuestionIndex = 0;
+            document.getElementById('loginForm').reset();
+
+            document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-exam').classList.add('hidden');
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('user-nav').classList.add('hidden');
+        }
+
+        function startExam() {
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-exam').classList.remove('hidden');
+            
+            // Inisialisasi Palet Grid & Render Soal Pertama
+            buildPaletteGrid();
+            showQuestion(0);
+            startTimer();
+        }
+
+        function buildPaletteGrid() {
+            const gridContainer = document.getElementById('grid-palette');
+            gridContainer.innerHTML = '';
+
+            examQuestions.forEach((q, idx) => {
+                const box = document.createElement('div');
+                box.id = `palette-box-${idx}`;
+                box.innerText = q.id;
+                box.className = 'palette-box unanswered';
+                box.onclick = () => jumpToQuestion(idx);
+                gridContainer.appendChild(box);
+            });
+        }
+
+        function showQuestion(index) {
+            currentQuestionIndex = index;
+            const currentQ = examQuestions[index];
+
+            // Render Label & Teks Soal
+            document.getElementById('lbl-question-number').innerText = `Soal Nomor ${currentQ.id}`;
+            document.getElementById('txt-question-content').innerText = currentQ.question;
+
+            // Render Kontainer Opsi
+            const optionsContainer = document.getElementById('container-options');
+            optionsContainer.innerHTML = '';
+
+            Object.entries(currentQ.options).forEach(([key, text]) => {
+                const optionItem = document.createElement('div');
+                optionItem.className = 'option-item';
+                optionItem.onclick = () => selectOption(key);
+
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = `q-${currentQ.id}`;
+                radioInput.value = key;
+                radioInput.id = `opt-${key}`;
+                if (userAnswers[currentQ.id] === key) {
+                    radioInput.checked = true;
+                }
+
+                const labelText = document.createElement('label');
+                labelText.htmlFor = `opt-${key}`;
+                labelText.style.cursor = 'pointer';
+                labelText.innerHTML = `<strong>${key}.</strong> ${text}`;
+
+                optionItem.appendChild(radioInput);
+                optionItem.appendChild(labelText);
+                optionsContainer.appendChild(optionItem);
+            });
+
+            // Update Status CSS Kelas Aktif pada Palet Grid
+            examQuestions.forEach((_, idx) => {
+                const box = document.getElementById(`palette-box-${idx}`);
+                if (box) {
+                    box.classList.remove('current');
+                    if (userAnswers[examQuestions[idx].id]) {
+                        box.className = 'palette-box answered';
+                    } else {
+                        box.className = 'palette-box unanswered';
+                    }
+                }
+            });
+            document.getElementById(`palette-box-${index}`).classList.add('current');
+
+            // Kontrol Visibilitas Tombol Navigasi Bawah
+            document.getElementById('btn-prev').style.visibility = (index === 0) ? 'hidden' : 'visible';
+            document.getElementById('btn-next').style.visibility = (index === examQuestions.length - 1) ? 'hidden' : 'visible';
+        }
+
+        function selectOption(keyName) {
+            const currentQ = examQuestions[currentQuestionIndex];
+            userAnswers[currentQ.id] = keyName;
+
+            // Update radio button ter-check di UI otomatis
+            const targetRadio = document.getElementById(`opt-${keyName}`);
+            if (targetRadio) targetRadio.checked = true;
+
+            // Beri efek warna hijau langsung pada palet grid
+            const box = document.getElementById(`palette-box-${currentQuestionIndex}`);
+            if (box) box.className = 'palette-box answered current';
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < examQuestions.length - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 01);
+            }
+        }
+
+        function jumpToQuestion(index) {
+            showQuestion(index);
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            const display = document.getElementById('timer-display');
+
+            timerInterval = setInterval(() => {
+                let minutes = Math.floor(totalTimeInSeconds / 60);
+                let seconds = totalTimeInSeconds % 60;
+
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+
+                display.innerText = `${minutes}:${seconds}`;
+
+                if (--totalTimeInSeconds < 0) {
+                    clearInterval(timerInterval);
+                    alert("Waktu pengerjaan telah habis! Sistem otomatis mengumpulkan jawaban.");
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function openConfirmationModal() {
+            document.getElementById('confirmation-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            closeConfirmationModal();
+
+            // Hitung kalkulasi penilaian skor akhir (Bobot 2 Poin per Jawaban Benar)
+            let correctCount = 0;
+            examQuestions.forEach(q => {
+                if (userAnswers[q.id] === q.key) {
+                    correctCount++;
+                }
+            });
+
+            const totalScore = correctCount * 2; // Maksimal 100 Soal x 2 = Skor 100
+            document.getElementById('final-score').innerText = `Skor: ${totalScore} / 100`;
+
+            // Cetak Review Lembar Pembahasan Jawaban
+            const reviewListContainer = document.getElementById('review-list');
+            reviewListContainer.innerHTML = '';
+
+            examQuestions.forEach(q => {
+                const userAnswer = userAnswers[q.id] || "Belum diisi";
+                const isCorrect = userAnswer === q.key;
+
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+
+                reviewItem.innerHTML = `
+                    <p style="font-weight: bold; color:var(--primary-color);">Soal Nomor ${q.id}</p>
+                    <p style="margin: 8px 0; text-align: justify;">${q.question}</p>
+                    <p class="review-status ${isCorrect ? 'status-correct' : 'status-wrong'}">
+                        Jawaban Anda: ${userAnswer} ${isCorrect ? '(Benar)' : '(Salah)'}
+                    </p>
+                    <p style="font-weight: 500;">Kunci Jawaban Resmi: <span class="status-correct">${q.key}</span></p>
+                    <div class="explanation-box">
+                        <strong>Pembahasan Ringkas:</strong> ${q.explanation}
+                    </div>
+                `;
+                reviewListContainer.appendChild(reviewItem);
+            });
+
+            // Transisi Tampilan ke Halaman Hasil Ujian
+            document.getElementById('view-exam').classList.add('hidden');
+            document.getElementById('view-result').classList.remove('hidden');
+        }
+
+        function backToDashboard() {
+            // Reset parameter state untuk mengulang simulasi jika diinginkan
+            userAnswers = {};
+            currentQuestionIndex = 0;
+            totalTimeInSeconds = 90 * 60;
+            document.getElementById('timer-display').innerText = "140:00";
+
+            document.getElementById('view-result').classList.add('hidden');
+            document.getElementById('view-dashboard').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
